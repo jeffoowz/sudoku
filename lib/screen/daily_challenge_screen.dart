@@ -10,6 +10,6 @@ class DailyChallengeScreen extends StatefulWidget {
 class _DailyChallengeScreenState extends State<DailyChallengeScreen> {
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return const Center(child: Text("Daily Challenges"));
   }
 }

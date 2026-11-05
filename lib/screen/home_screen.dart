@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:sudoku/screen/daily_challenge_screen.dart';
+import 'package:sudoku/screen/main_screen.dart';
+import 'package:sudoku/screen/profile_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -10,7 +13,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [Center(child: Text("Main")), Center(child: Text("Daily Challenges")), Center(child: Text("Profile"))];
+  final List<Widget> _screens = const [MainScreen(), DailyChallengeScreen(), ProfileScreen()];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
