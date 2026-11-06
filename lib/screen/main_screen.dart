@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:sudoku/model/difficulty.dart';
+import 'package:sudoku/screen/game_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -9,6 +11,10 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
+  Future<void> showDialog() async {
+    Navigator.push(context, MaterialPageRoute(builder: (context) => GameScreen(difficulty: Difficulty.EASY)));
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -43,18 +49,22 @@ class _MainScreenState extends State<MainScreen> {
                     Text("Daily Challenge", style: TextStyle(color: Colors.white)),
                     Text(DateFormat.MMMMd().format(DateTime.now()), style: TextStyle(color: Colors.white)),
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        showDialog();
+                      },
                       child: Text("Play", style: TextStyle(color: Colors.white)),
                     ),
                   ],
                 ),
               ),
-              Container(
+              SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.04,
                 width: MediaQuery.sizeOf(context).width * 0.5,
                 child: TextButton(
                   style: TextButton.styleFrom(backgroundColor: Colors.blueAccent),
-                  onPressed: () {},
+                  onPressed: () {
+                    showDialog();
+                  },
                   child: Text("New Game", style: TextStyle(color: Colors.white)),
                 ),
               ),
