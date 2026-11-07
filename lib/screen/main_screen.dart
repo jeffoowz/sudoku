@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/screen/game_screen.dart';
+import 'package:sudoku/widget/dialog/start_new_game_dialog.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key});
+  const MainScreen({super.key, this.hasStartedNewGame = null, this.hasStartedNewChallenge = null});
+  final hasStartedNewGame;
+  final hasStartedNewChallenge;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -49,9 +52,7 @@ class _MainScreenState extends State<MainScreen> {
                     Text("Daily Challenge", style: TextStyle(color: Colors.white)),
                     Text(DateFormat.MMMMd().format(DateTime.now()), style: TextStyle(color: Colors.white)),
                     TextButton(
-                      onPressed: () {
-                        showDialog();
-                      },
+                      onPressed: () {},
                       child: Text("Play", style: TextStyle(color: Colors.white)),
                     ),
                   ],
@@ -63,7 +64,12 @@ class _MainScreenState extends State<MainScreen> {
                 child: TextButton(
                   style: TextButton.styleFrom(backgroundColor: Colors.blueAccent),
                   onPressed: () {
-                    showDialog();
+                    showModalBottomSheet(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return Container(child: StartNewGameDialog());
+                      },
+                    );
                   },
                   child: Text("New Game", style: TextStyle(color: Colors.white)),
                 ),

@@ -1,5 +1,3 @@
-import 'dart:ffi';
-
 import 'package:sudoku/model/difficulty.dart';
 
 class GameService {

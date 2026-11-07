@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:sudoku/model/difficulty.dart';
 
 class GameScreen extends StatefulWidget {
-  final Difficulty difficulty;
-  const GameScreen({super.key, required this.difficulty});
+  final Difficulty? difficulty;
+  final String? gameId;
+  const GameScreen({super.key, this.difficulty, this.gameId});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
