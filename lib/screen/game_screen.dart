@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sudoku/model/difficulty.dart';
+import 'package:sudoku/widget/number_pad_widget.dart';
 
 class GameScreen extends StatefulWidget {
   final Difficulty? difficulty;
@@ -13,13 +14,30 @@ class GameScreen extends StatefulWidget {
 class _GameScreenState extends State<GameScreen> {
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      primary: false,
-      padding: const EdgeInsets.all(20),
-      crossAxisSpacing: 10,
-      mainAxisSpacing: 10,
-      crossAxisCount: 9,
-      children: <Widget>[],
+    return Scaffold(
+      appBar: AppBar(),
+      body: Column(
+        children: [
+          Expanded(
+            flex: 7,
+            child: GridView.count(
+              primary: false,
+              padding: const EdgeInsets.all(5),
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              crossAxisCount: 9,
+              children: <Widget>[Placeholder()],
+            ),
+          ),
+          Expanded(
+            child: NumberPadWidget(
+              numberOnClick: (value) {
+                setState(() {});
+              },
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
