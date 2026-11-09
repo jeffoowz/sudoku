@@ -6,19 +6,19 @@ class DatabaseProvider {
   static const currentVersion = 4;
 
   static Database? database;
-  static Future<Database> getDBConnect() async {
+  Future<Database> getDBConnect() async {
     if (database != null) {
-      return database;
+      return database!;
     }
     return await initDatabase();
   }
 
-  static Future<Database> initDatabase() async {
+  Future<Database> initDatabase() async {
     var databasesPath = await getDatabasesPath();
 
     String path = join(databasesPath, 'sudoku.db');
 
-    database = await openDatabase(
+    return await openDatabase(
       path,
       version: 1,
       onCreate: (Database db, int version) async {},
