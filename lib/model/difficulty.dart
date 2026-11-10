@@ -1,1 +1,1 @@
-enum Difficulty { EASY, MEDIUM, HARD, EXTREMELY_HARD }
+enum Difficulty { EASY, MEDIUM, HARD, EXPERT, MASTER, EXTREMELY_HARD }

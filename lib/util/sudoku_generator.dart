@@ -9,7 +9,7 @@ class SudokuGenerator {
   /// Generates a new Sudoku puzzle.
   /// [targetClues] dictates the difficulty. Standard ranges:
   /// Easy: 36-45, Medium: 28-35, Hard: 20-27, Expert: 17-19
-  List<List<int>> generatePuzzle(int targetClues) {
+  List<List<List<int>>> generatePuzzle(int targetClues) {
     if (targetClues < 17) targetClues = 17; // Mathematical minimum for unique solution
 
     // 1. Generate a fully solved grid
@@ -53,7 +53,7 @@ class SudokuGenerator {
       }
     }
 
-    return grid;
+    return [solvedGrid, grid];
   }
 
   // ==========================================
@@ -148,9 +148,7 @@ class SudokuGenerator {
   // ==========================================
 
   bool _isSafe(List<List<int>> board, int row, int col, int num) {
-    return !_usedInRow(board, row, num) &&
-        !_usedInCol(board, col, num) &&
-        !_usedInBox(board, row - row % 3, col - col % 3, num);
+    return !_usedInRow(board, row, num) && !_usedInCol(board, col, num) && !_usedInBox(board, row - row % 3, col - col % 3, num);
   }
 
   bool _usedInRow(List<List<int>> board, int row, int num) {
