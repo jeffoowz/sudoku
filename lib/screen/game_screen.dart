@@ -112,7 +112,7 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ),
           ),
-          Expanded(
+          Expanded(flex: 2,
             child: NumberPadWidget(
               numberOnClick: (value) {
                 if (selectedContainerIndex != -1) {

@@ -3,7 +3,7 @@ import 'package:path/path.dart';
 
 class DatabaseProvider {
   static const _dbName = 'sudoku.db';
-  static const currentVersion = 4;
+  static const currentVersion = 1;
 
   static Database? database;
   Future<Database> getDBConnect() async {

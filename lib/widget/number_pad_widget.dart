@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class NumberPadWidget extends StatelessWidget {
   final Function(int value) numberOnClick;
+
   const NumberPadWidget({super.key, required this.numberOnClick});
 
   @override
@@ -12,11 +13,16 @@ class NumberPadWidget extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Column(
-                children: [
-                  IconButton(onPressed: () {}, icon: Icon(Icons.recycling)),
-                  Text("Undo"),
-                ],
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(elevation: 0),
+                onPressed: () {},
+                child: Column(
+                  children: [
+                    IconButton(onPressed: () {}, icon: Icon(Icons.recycling)),
+
+                    Text("Undo"),
+                  ],
+                ),
               ),
             ),
             Expanded(
@@ -50,6 +56,11 @@ class NumberPadWidget extends StatelessWidget {
               .map(
                 (number) => Expanded(
                   child: TextButton(
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.blue,
+                      padding: EdgeInsets.all(4),
+                      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                    ),
                     onPressed: () {
                       numberOnClick(number);
                     },
