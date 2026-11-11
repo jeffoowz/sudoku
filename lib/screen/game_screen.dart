@@ -1,8 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/service/game_service.dart';
 import 'package:sudoku/util/sudoku_generator.dart';
 import 'package:sudoku/widget/dialog/game_failed_dialog.dart';
+import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
+import 'package:sudoku/widget/dialog/game_reset_dialog.dart';
 import 'package:sudoku/widget/dialog/game_success_dialog.dart';
 import 'package:sudoku/widget/number_pad_widget.dart';
 
@@ -21,14 +25,42 @@ class _GameScreenState extends State<GameScreen> {
   late List<List<int>> solverBoard;
   late List<List<bool>> userInputMap;
   late List<List<bool>> initialPrefilledMap;
+  Timer? _timer;
+  int _elapsedSeconds = 0;
+  bool _isPaused = false;
+
   int selectedContainerIndex = -1;
   int mistakes = 0;
+
   Key _gridKey = UniqueKey();
 
   @override
   void initState() {
     super.initState();
     _startNewGame();
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!_isPaused) {
+        setState(() {
+          _elapsedSeconds++;
+        });
+      }
+    });
+  }
+
+  String get _formattedTime {
+    int minutes = _elapsedSeconds ~/ 60;
+    int seconds = _elapsedSeconds % 60;
+    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
   }
 
   void _startNewGame() {
@@ -45,6 +77,33 @@ class _GameScreenState extends State<GameScreen> {
     initialPrefilledMap = List.generate(9, (r) => List.generate(9, (c) => originalBoard[r][c] != 0));
     selectedContainerIndex = -1;
     mistakes = 0;
+
+    _elapsedSeconds = 0;
+    _isPaused = false;
+    _startTimer();
+  }
+
+  int get _totalHoles {
+    int count = 0;
+    for (var row in initialPrefilledMap) {
+      for (var isPrefilled in row) {
+        if (!isPrefilled) count++;
+      }
+    }
+    return count;
+  }
+
+  int get _filledCount {
+    int count = 0;
+    for (int r = 0; r < 9; r++) {
+      for (int c = 0; c < 9; c++) {
+        // Counts boxes the user has entered a non-zero number into
+        if (userInputMap[r][c] && gameBoard[r][c] != 0) {
+          count++;
+        }
+      }
+    }
+    return count;
   }
 
   bool _checkGameSuccess() {
@@ -58,10 +117,63 @@ class _GameScreenState extends State<GameScreen> {
     return true;
   }
 
+  void _showPauseDialog() {
+    setState(() {
+      _isPaused = true;
+    });
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => GamePauseDialog(
+        formattedTime: _formattedTime,
+        mistakes: mistakes,
+        difficulty: widget.difficulty,
+        onResume: () {
+          setState(() {
+            _isPaused = false;
+          });
+        },
+      ),
+    );
+  }
+
+  void _showRestartConfirmDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => RestartConfirmDialog(
+        onConfirm: () {
+          setState(() {
+            _startNewGame();
+          });
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("錯誤次數: $mistakes / 3", style: const TextStyle(fontSize: 18))),
+      appBar: AppBar(
+        centerTitle: true,
+        title: Center(child: Text("$_filledCount / $_totalHoles")),
+        actions: [
+          IconButton(onPressed: _showRestartConfirmDialog, icon: Icon(Icons.restart_alt)),
+          IconButton(
+            tooltip: _isPaused ? 'Resume' : 'Pause',
+            onPressed: () {
+              if (_isPaused) {
+                setState(() {
+                  _isPaused = false;
+                });
+              } else {
+                _showPauseDialog();
+              }
+            },
+            icon: Icon(_isPaused ? Icons.play_arrow : Icons.pause),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Expanded(
@@ -112,7 +224,8 @@ class _GameScreenState extends State<GameScreen> {
               ),
             ),
           ),
-          Expanded(flex: 2,
+          Expanded(
+            flex: 2,
             child: NumberPadWidget(
               numberOnClick: (value) {
                 if (selectedContainerIndex != -1) {

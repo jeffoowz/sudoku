@@ -13,40 +13,51 @@ class NumberPadWidget extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(elevation: 0),
+              child: TextButton(
+                style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
                 onPressed: () {},
                 child: Column(
                   children: [
-                    IconButton(onPressed: () {}, icon: Icon(Icons.recycling)),
-
+                    IconButton(onPressed: () {}, icon: Icon(Icons.replay, size: 32)),
                     Text("Undo"),
                   ],
                 ),
               ),
             ),
             Expanded(
-              child: Column(
-                children: [
-                  IconButton(onPressed: () {}, icon: Icon(Icons.recycling)),
-                  Text("Erase"),
-                ],
+              child: TextButton(
+                style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
+                onPressed: () {},
+                child: Column(
+                  children: [
+                    IconButton(onPressed: () {}, icon: Icon(Icons.replay, size: 32)),
+                    Text("Erase"),
+                  ],
+                ),
               ),
             ),
             Expanded(
-              child: Column(
-                children: [
-                  IconButton(onPressed: () {}, icon: Icon(Icons.recycling)),
-                  Text("Notes"),
-                ],
+              child: TextButton(
+                style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
+                onPressed: () {},
+                child: Column(
+                  children: [
+                    IconButton(onPressed: () {}, icon: Icon(Icons.edit_note, size: 32)),
+                    Text("Notes"),
+                  ],
+                ),
               ),
             ),
             Expanded(
-              child: Column(
-                children: [
-                  IconButton(onPressed: () {}, icon: Icon(Icons.recycling)),
-                  Text("Hints"),
-                ],
+              child: TextButton(
+                style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
+                onPressed: () {},
+                child: Column(
+                  children: [
+                    IconButton(onPressed: () {}, icon: Icon(Icons.lightbulb, size: 32)),
+                    Text("Hints"),
+                  ],
+                ),
               ),
             ),
           ],
@@ -59,7 +70,7 @@ class NumberPadWidget extends StatelessWidget {
                     style: TextButton.styleFrom(
                       foregroundColor: Colors.blue,
                       padding: EdgeInsets.all(4),
-                      textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      textStyle: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
                     ),
                     onPressed: () {
                       numberOnClick(number);
