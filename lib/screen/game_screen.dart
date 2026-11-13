@@ -156,7 +156,7 @@ class _GameScreenState extends State<GameScreen> {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
-        title: Center(child: Text("$_filledCount / $_totalHoles")),
+        title: Text("$_filledCount / $_totalHoles"),
         actions: [
           IconButton(onPressed: _showRestartConfirmDialog, icon: Icon(Icons.restart_alt)),
           IconButton(
@@ -181,6 +181,7 @@ class _GameScreenState extends State<GameScreen> {
             child: Padding(
               padding: const EdgeInsets.all(5),
               child: GridView.builder(
+                key: _gridKey,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 4, mainAxisSpacing: 4),
