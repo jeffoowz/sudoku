@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "133532190910",
+    "project_id": "sudoku-app-93f40",
+    "storage_bucket": "sudoku-app-93f40.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:133532190910:android:69f398e35d48adeddeb6ef",
+        "android_client_info": {
+          "package_name": "com.example.sudoku"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA6o-YKhSJpwqk955gKQu41CIaAcISRimw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
