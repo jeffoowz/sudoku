@@ -1,9 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/service/game_service.dart';
-import 'package:sudoku/util/sudoku_generator.dart';
+import 'package:sudoku/widget/dialog/go_back_dialog.dart';
 import 'package:sudoku/widget/dialog/game_failed_dialog.dart';
 import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
 import 'package:sudoku/widget/dialog/game_reset_dialog.dart';
@@ -151,12 +152,40 @@ class _GameScreenState extends State<GameScreen> {
     );
   }
 
+  void _showExitConfirmDialog() {
+    final bool wasAlreadyPaused = _isPaused;
+    bool didExit = false;
+
+    if (!wasAlreadyPaused) {
+      setState(() {
+        _isPaused = true;
+      });
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => GoBackDialog(
+        onConfirm: () {
+          didExit = true;
+          this.context.go('/'); // Navigates directly to HomeScreen
+        },
+      ),
+    ).then((_) {
+      if (!didExit && mounted && !wasAlreadyPaused) {
+        setState(() {
+          _isPaused = false;
+        });
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
         title: Text("$_filledCount / $_totalHoles"),
+        leading: IconButton(tooltip: 'Back to Main Screen', icon: const Icon(Icons.arrow_back), onPressed: _showExitConfirmDialog),
         actions: [
           IconButton(onPressed: _showRestartConfirmDialog, icon: Icon(Icons.restart_alt)),
           IconButton(
