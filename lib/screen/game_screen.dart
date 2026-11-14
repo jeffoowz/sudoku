@@ -1,14 +1,17 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sudoku/model/difficulty.dart';
+import 'package:sudoku/model/game_history.dart';
 import 'package:sudoku/service/game_service.dart';
 import 'package:sudoku/widget/dialog/go_back_dialog.dart';
 import 'package:sudoku/widget/dialog/game_failed_dialog.dart';
 import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
 import 'package:sudoku/widget/dialog/game_reset_dialog.dart';
 import 'package:sudoku/widget/dialog/game_success_dialog.dart';
+import 'package:sudoku/widget/game_action_button_widget.dart';
 import 'package:sudoku/widget/number_pad_widget.dart';
 
 class GameScreen extends StatefulWidget {
@@ -26,13 +29,16 @@ class _GameScreenState extends State<GameScreen> {
   late List<List<int>> solverBoard;
   late List<List<bool>> userInputMap;
   late List<List<bool>> initialPrefilledMap;
+  late List<List<Set<int>>> notesBoard;
+
+  final List<MoveHistory> _history = [];
+  bool _isNoteMode = false;
+
   Timer? _timer;
   int _elapsedSeconds = 0;
   bool _isPaused = false;
-
   int selectedContainerIndex = -1;
   int mistakes = 0;
-
   Key _gridKey = UniqueKey();
 
   @override
@@ -66,22 +72,105 @@ class _GameScreenState extends State<GameScreen> {
 
   void _startNewGame() {
     _gridKey = UniqueKey();
-
     final game = gameService.generateGameBoard(widget.difficulty);
     final originalBoard = game.last;
     gameBoard = List.generate(9, (r) => List.from(originalBoard[r]));
-
     final originalSolution = game.first;
     solverBoard = List.generate(9, (r) => List.from(originalSolution[r]));
-
     userInputMap = List.generate(9, (_) => List.generate(9, (_) => false));
     initialPrefilledMap = List.generate(9, (r) => List.generate(9, (c) => originalBoard[r][c] != 0));
+    notesBoard = List.generate(9, (_) => List.generate(9, (_) => <int>{}));
+
+    _history.clear();
+    _isNoteMode = false;
     selectedContainerIndex = -1;
     mistakes = 0;
-
     _elapsedSeconds = 0;
     _isPaused = false;
     _startTimer();
+  }
+
+  void _recordHistory(int row, int col) {
+    _history.add(
+      MoveHistory(
+        row: row,
+        col: col,
+        previousValue: gameBoard[row][col],
+        previousUserInput: userInputMap[row][col],
+        previousNotes: Set<int>.from(notesBoard[row][col]),
+      ),
+    );
+  }
+
+  void _undo() {
+    if (_history.isEmpty) return;
+    setState(() {
+      final lastMove = _history.removeLast();
+      gameBoard[lastMove.row][lastMove.col] = lastMove.previousValue;
+      userInputMap[lastMove.row][lastMove.col] = lastMove.previousUserInput;
+      notesBoard[lastMove.row][lastMove.col] = lastMove.previousNotes;
+      selectedContainerIndex = lastMove.row * 9 + lastMove.col;
+    });
+  }
+
+  void _eraseCell() {
+    if (selectedContainerIndex == -1) return;
+    int row = selectedContainerIndex ~/ 9;
+    int col = selectedContainerIndex % 9;
+    if (initialPrefilledMap[row][col]) return;
+
+    // Only record history if there is actually something to erase
+    if (gameBoard[row][col] == 0 && notesBoard[row][col].isEmpty) return;
+
+    setState(() {
+      _recordHistory(row, col);
+      gameBoard[row][col] = 0;
+      userInputMap[row][col] = false;
+      notesBoard[row][col].clear();
+    });
+  }
+
+  void _useHint() {
+    List<Point<int>> availableCells = [];
+    for (int r = 0; r < 9; r++) {
+      for (int c = 0; c < 9; c++) {
+        if (!initialPrefilledMap[r][c] && gameBoard[r][c] != solverBoard[r][c]) {
+          availableCells.add(Point(r, c));
+        }
+      }
+    }
+
+    if (availableCells.isEmpty) return;
+
+    final randomCell = availableCells[Random().nextInt(availableCells.length)];
+    int r = randomCell.x;
+    int c = randomCell.y;
+
+    setState(() {
+      _recordHistory(r, c);
+      gameBoard[r][c] = solverBoard[r][c];
+      userInputMap[r][c] = true;
+      notesBoard[r][c].clear();
+      selectedContainerIndex = r * 9 + c;
+
+      if (_checkGameSuccess()) {
+        _showSuccessDialog();
+      }
+    });
+  }
+
+  void _showSuccessDialog() {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => GameSuccessDialog(
+        onRestart: () {
+          setState(() {
+            _startNewGame();
+          });
+        },
+      ),
+    );
   }
 
   int get _totalHoles {
@@ -253,6 +342,18 @@ class _GameScreenState extends State<GameScreen> {
                 },
               ),
             ),
+          ),
+          GameActionButtonWidget(
+            canUndo: _history.isNotEmpty,
+            isNoteMode: _isNoteMode,
+            onUndo: _undo,
+            onErase: _eraseCell,
+            onToggleNotes: () {
+              setState(() {
+                _isNoteMode = !_isNoteMode;
+              });
+            },
+            onHint: _useHint,
           ),
           Expanded(
             flex: 2,

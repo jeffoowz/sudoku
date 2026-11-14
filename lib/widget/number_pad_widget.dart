@@ -11,58 +11,6 @@ class NumberPadWidget extends StatelessWidget {
     return Column(
       children: [
         Row(
-          children: [
-            Expanded(
-              child: TextButton(
-                style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
-                onPressed: () {},
-                child: Column(
-                  children: [
-                    IconButton(onPressed: () {}, icon: Icon(Icons.replay, size: 32)),
-                    Text("Undo"),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: TextButton(
-                style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
-                onPressed: () {},
-                child: Column(
-                  children: [
-                    IconButton(onPressed: () {}, icon: Icon(Icons.replay, size: 32)),
-                    Text("Erase"),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: TextButton(
-                style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
-                onPressed: () {},
-                child: Column(
-                  children: [
-                    IconButton(onPressed: () {}, icon: Icon(Icons.edit_note, size: 32)),
-                    Text("Notes"),
-                  ],
-                ),
-              ),
-            ),
-            Expanded(
-              child: TextButton(
-                style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
-                onPressed: () {},
-                child: Column(
-                  children: [
-                    IconButton(onPressed: () {}, icon: Icon(Icons.lightbulb, size: 32)),
-                    Text("Hints"),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-        Row(
           children: numberList
               .map(
                 (number) => Expanded(
