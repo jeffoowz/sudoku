@@ -28,7 +28,7 @@ jobs:
         run: flutter pub get
 
       - name: Run quality checks
-        run: ./scripts/quality_checks.sh
+        run: bash ./scripts/quality_checks.sh
 
       - name: Notify Team (Success)
         if: success()
