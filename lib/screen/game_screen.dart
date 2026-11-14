@@ -238,7 +238,7 @@ class _GameScreenState extends State<GameScreen> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         border: Border.all(color: isSelected ? Colors.blue : Colors.grey, width: isSelected ? 2.5 : 1.0),
-                        color: isPrefilled ? Colors.grey.withOpacity(0.2) : Colors.white,
+                        color: isPrefilled ? Colors.grey.withValues(alpha: 0.2) : Colors.white,
                       ),
                       child: Text(
                         value == 0 ? '' : '$value',

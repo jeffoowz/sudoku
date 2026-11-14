@@ -16,7 +16,7 @@ class DatabaseProvider {
   Future<Database> initDatabase() async {
     var databasesPath = await getDatabasesPath();
 
-    String path = join(databasesPath, 'sudoku.db');
+    String path = join(databasesPath, _dbName);
 
     return await openDatabase(
       path,

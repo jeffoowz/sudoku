@@ -5,9 +5,9 @@ import 'package:sudoku/screen/game_screen.dart';
 import 'package:sudoku/widget/dialog/start_new_game_dialog.dart';
 
 class MainScreen extends StatefulWidget {
-  const MainScreen({super.key, this.hasStartedNewGame = null, this.hasStartedNewChallenge = null});
-  final hasStartedNewGame;
-  final hasStartedNewChallenge;
+  const MainScreen({super.key, this.hasStartedNewGame, this.hasStartedNewChallenge});
+  final bool? hasStartedNewGame;
+  final bool? hasStartedNewChallenge;
 
   @override
   State<MainScreen> createState() => _MainScreenState();
@@ -67,7 +67,7 @@ class _MainScreenState extends State<MainScreen> {
                     showModalBottomSheet(
                       context: context,
                       builder: (BuildContext context) {
-                        return Container(child: StartNewGameDialog());
+                        return StartNewGameDialog();
                       },
                     );
                   },

@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
-
-import 'dart:ui';
-
 import 'package:go_router/go_router.dart';
-import 'package:sudoku/model/difficulty.dart';
-import 'package:sudoku/service/game_service.dart';
 
 Widget generateMenuItem(BuildContext context, String difficulty, String displayText) {
   return Expanded(
-    child: Container(
+    child: SizedBox(
       width: double.infinity,
       child: TextButton(
         style: TextButton.styleFrom(),
