@@ -1,0 +1,47 @@
+name: PR Quality Gate
+
+on:
+  push:
+    branches:
+      - development
+      - main
+
+jobs:
+  quality-check:
+    name: Run quality checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v2
+
+      - name: Setup Java
+        uses: actions/setup-java@v1
+        with:
+          java-version: "17.x"
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v1
+        with:
+          channel: "stable"
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Run quality checks
+        run: ./scripts/quality_checks.sh
+
+      - name: Notify Team (Success)
+        if: success()
+        run: |
+          echo "PR Quality Checks PASSED"
+          echo "PR: ${{ github.event.pull_request.html_url }}"
+          echo "Branch: \({{ github.head_ref }} → \){{ github.base_ref }}"
+          echo "By: @${{ github.actor }}"
+
+      - name: Notify Team (Failure)
+        if: failure()
+        run: |
+          echo "PR Quality Checks FAILED"
+          echo "PR: ${{ github.event.pull_request.html_url }}"
+          echo "Branch: \({{ github.head_ref }} → \){{ github.base_ref }}"
+          echo "By: @${{ github.actor }}"
