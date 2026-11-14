@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/screen/game_screen.dart';

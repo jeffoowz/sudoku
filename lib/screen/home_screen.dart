@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/screen/daily_challenge_screen.dart';
 import 'package:sudoku/screen/main_screen.dart';
 import 'package:sudoku/screen/profile_screen.dart';
