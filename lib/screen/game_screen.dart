@@ -12,6 +12,7 @@ import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
 import 'package:sudoku/widget/dialog/game_reset_dialog.dart';
 import 'package:sudoku/widget/dialog/game_success_dialog.dart';
 import 'package:sudoku/widget/game_action_button_widget.dart';
+import 'package:sudoku/widget/note_grid_widget.dart';
 import 'package:sudoku/widget/number_pad_widget.dart';
 
 class GameScreen extends StatefulWidget {
@@ -24,6 +25,8 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
+  int hintsRemaining = 3;
+  static const int maxHints = 3;
   final GameService gameService = GameService();
   late List<List<int>> gameBoard;
   late List<List<int>> solverBoard;
@@ -47,6 +50,12 @@ class _GameScreenState extends State<GameScreen> {
     _startNewGame();
   }
 
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
@@ -64,12 +73,6 @@ class _GameScreenState extends State<GameScreen> {
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
   void _startNewGame() {
     _gridKey = UniqueKey();
     final game = gameService.generateGameBoard(widget.difficulty);
@@ -80,11 +83,11 @@ class _GameScreenState extends State<GameScreen> {
     userInputMap = List.generate(9, (_) => List.generate(9, (_) => false));
     initialPrefilledMap = List.generate(9, (r) => List.generate(9, (c) => originalBoard[r][c] != 0));
     notesBoard = List.generate(9, (_) => List.generate(9, (_) => <int>{}));
-
     _history.clear();
     _isNoteMode = false;
     selectedContainerIndex = -1;
     mistakes = 0;
+    hintsRemaining = maxHints;
     _elapsedSeconds = 0;
     _isPaused = false;
     _startTimer();
@@ -108,7 +111,7 @@ class _GameScreenState extends State<GameScreen> {
       final lastMove = _history.removeLast();
       gameBoard[lastMove.row][lastMove.col] = lastMove.previousValue;
       userInputMap[lastMove.row][lastMove.col] = lastMove.previousUserInput;
-      notesBoard[lastMove.row][lastMove.col] = lastMove.previousNotes;
+      notesBoard[lastMove.row][lastMove.col] = Set<int>.from(lastMove.previousNotes);
       selectedContainerIndex = lastMove.row * 9 + lastMove.col;
     });
   }
@@ -147,6 +150,8 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _useHint() {
+    if (hintsRemaining <= 0) return;
+
     List<Point<int>> availableCells = [];
     for (int r = 0; r < 9; r++) {
       for (int c = 0; c < 9; c++) {
@@ -155,7 +160,6 @@ class _GameScreenState extends State<GameScreen> {
         }
       }
     }
-
     if (availableCells.isEmpty) return;
 
     final randomCell = availableCells[Random().nextInt(availableCells.length)];
@@ -164,22 +168,33 @@ class _GameScreenState extends State<GameScreen> {
     int correctValue = solverBoard[r][c];
 
     setState(() {
+      hintsRemaining--;
       _recordHistory(r, c);
       gameBoard[r][c] = correctValue;
       userInputMap[r][c] = true;
       notesBoard[r][c].clear();
       _clearMatchingPeerNotes(r, c, correctValue);
       selectedContainerIndex = r * 9 + c;
-
       if (_checkGameSuccess()) {
         _showSuccessDialog();
       }
     });
   }
 
+  int get _filledCount {
+    int count = 0;
+    for (int r = 0; r < 9; r++) {
+      for (int c = 0; c < 9; c++) {
+        if (userInputMap[r][c] && gameBoard[r][c] == solverBoard[r][c]) {
+          count++;
+        }
+      }
+    }
+    return count;
+  }
+
   void _handleNumberInput(int value) {
     if (selectedContainerIndex == -1) return;
-
     int row = selectedContainerIndex ~/ 9;
     int col = selectedContainerIndex % 9;
 
@@ -191,29 +206,34 @@ class _GameScreenState extends State<GameScreen> {
 
     setState(() {
       if (_isNoteMode) {
-        // Ignore note input if a number is already placed in this cell
-        if (gameBoard[row][col] != 0) return;
-
         _recordHistory(row, col);
-        if (notesBoard[row][col].contains(value)) {
-          notesBoard[row][col].remove(value);
-        } else {
-          notesBoard[row][col].add(value);
+
+        // Clear any wrong number in the cell before adding notes
+        if (gameBoard[row][col] != 0) {
+          gameBoard[row][col] = 0;
+          userInputMap[row][col] = false;
         }
+
+        // Create a new Set instance so NoteGridWidget detects the change
+        final updatedNotes = Set<int>.from(notesBoard[row][col]);
+        if (updatedNotes.contains(value)) {
+          updatedNotes.remove(value);
+        } else {
+          updatedNotes.add(value);
+        }
+        notesBoard[row][col] = updatedNotes;
         return;
       }
 
       // Normal number entry
       if (gameBoard[row][col] == value) return;
-
       _recordHistory(row, col);
       gameBoard[row][col] = value;
       userInputMap[row][col] = true;
-      notesBoard[row][col].clear();
+      notesBoard[row][col] = <int>{};
 
       if (value != solverBoard[row][col]) {
         mistakes++;
-
         if (mistakes >= 3) {
           _showFailedDialog();
           return;
@@ -298,19 +318,6 @@ class _GameScreenState extends State<GameScreen> {
     return count;
   }
 
-  int get _filledCount {
-    int count = 0;
-    for (int r = 0; r < 9; r++) {
-      for (int c = 0; c < 9; c++) {
-        // Counts boxes the user has entered a non-zero number into
-        if (userInputMap[r][c] && gameBoard[r][c] != 0) {
-          count++;
-        }
-      }
-    }
-    return count;
-  }
-
   bool _checkGameSuccess() {
     for (int r = 0; r < 9; r++) {
       for (int c = 0; c < 9; c++) {
@@ -370,8 +377,41 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
+  Color _getCellBackgroundColor({required int row, required int col, required int value, required bool isSelected, required bool isPrefilled}) {
+    if (isSelected) {
+      return Colors.blue.withOpacity(0.25);
+    }
+
+    if (selectedContainerIndex != -1) {
+      int selectedRow = selectedContainerIndex ~/ 9;
+      int selectedCol = selectedContainerIndex % 9;
+      int selectedValue = gameBoard[selectedRow][selectedCol];
+
+      // Highlight matching numbers across the board
+      if (value != 0 && value == selectedValue) {
+        return Colors.blue.withOpacity(0.18);
+      }
+
+      // Highlight same row, column, or 3x3 box
+      bool isSameRow = row == selectedRow;
+      bool isSameCol = col == selectedCol;
+      bool isSameBox = (row ~/ 3 == selectedRow ~/ 3) && (col ~/ 3 == selectedCol ~/ 3);
+
+      if (isSameRow || isSameCol || isSameBox) {
+        return Colors.blueGrey.withOpacity(0.12);
+      }
+    }
+
+    return isPrefilled ? Colors.grey.shade100 : Colors.white;
+  }
+
   @override
   Widget build(BuildContext context) {
+    int selectedValue = 0;
+    if (selectedContainerIndex != -1) {
+      selectedValue = gameBoard[selectedContainerIndex ~/ 9][selectedContainerIndex % 9];
+    }
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
@@ -410,35 +450,54 @@ class _GameScreenState extends State<GameScreen> {
                   int row = index ~/ 9;
                   int col = index % 9;
                   int value = gameBoard[row][col];
+                  Set<int> cellNotes = notesBoard[row][col];
+
                   bool isSelected = index == selectedContainerIndex;
                   bool isPrefilled = initialPrefilledMap[row][col];
                   bool isUserEntered = userInputMap[row][col];
 
                   bool isCorrect = value == solverBoard[row][col];
+
+                  BorderSide thinSide = BorderSide(color: Colors.grey.shade400, width: 0.8);
+                  BorderSide thickSide = const BorderSide(color: Colors.black87, width: 2.0);
                   return GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: () {
-                      if (isPrefilled) {
-                        return;
-                      }
-                      setState(() {
-                        selectedContainerIndex = index;
-                      });
-                    },
+                    onTap: _isPaused
+                        ? null
+                        : () {
+                            setState(() {
+                              selectedContainerIndex = index;
+                            });
+                          },
                     child: Container(
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        border: Border.all(color: isSelected ? Colors.blue : Colors.grey, width: isSelected ? 2.5 : 1.0),
-                        color: isPrefilled ? Colors.grey.withValues(alpha: 0.2) : Colors.white,
+                        color: _isPaused
+                            ? Colors.grey.shade200
+                            : _getCellBackgroundColor(row: row, col: col, value: value, isSelected: isSelected, isPrefilled: isPrefilled),
+                        border: isSelected && !_isPaused
+                            ? Border.all(color: Colors.blue, width: 2.5)
+                            : Border(
+                                top: row % 3 == 0 ? thickSide : thinSide,
+                                left: col % 3 == 0 ? thickSide : thinSide,
+                                right: col == 8 ? thickSide : BorderSide.none,
+                                bottom: row == 8 ? thickSide : BorderSide.none,
+                              ),
                       ),
-                      child: Text(
-                        value == 0 ? '' : '$value',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: !isUserEntered ? Colors.black : (isCorrect ? Colors.blue : Colors.red),
-                        ),
-                      ),
+                      child: _isPaused
+                          ? const SizedBox.shrink()
+                          : value != 0
+                          ? Text(
+                              '$value',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: !isUserEntered ? Colors.black : (isCorrect ? Colors.blue : Colors.red),
+                              ),
+                            )
+                          : cellNotes.isNotEmpty
+                          ? NoteGridWidget(notes: cellNotes, highlightedNumber: selectedValue)
+                          : const SizedBox.shrink(),
                     ),
                   );
                 },
@@ -455,57 +514,9 @@ class _GameScreenState extends State<GameScreen> {
                 _isNoteMode = !_isNoteMode;
               });
             },
-            onHint: _useHint,
+            onHint: hintsRemaining > 0 ? _useHint : () {},
           ),
-          Expanded(
-            flex: 2,
-            child: NumberPadWidget(
-              numberOnClick: (value) {
-                if (selectedContainerIndex != -1) {
-                  int row = selectedContainerIndex ~/ 9;
-                  int col = selectedContainerIndex % 9;
-
-                  setState(() {
-                    gameBoard[row][col] = value;
-                    userInputMap[row][col] = true;
-
-                    if (value != solverBoard[row][col]) {
-                      mistakes++;
-
-                      if (mistakes >= 3) {
-                        showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (context) => GameFailedDialog(
-                            onRestart: () {
-                              setState(() {
-                                _startNewGame();
-                              });
-                            },
-                          ),
-                        );
-                        return;
-                      }
-                    }
-
-                    if (_checkGameSuccess()) {
-                      showDialog(
-                        context: context,
-                        barrierDismissible: false,
-                        builder: (context) => GameSuccessDialog(
-                          onRestart: () {
-                            setState(() {
-                              _startNewGame();
-                            });
-                          },
-                        ),
-                      );
-                    }
-                  });
-                }
-              },
-            ),
-          ),
+          Expanded(flex: 2, child: NumberPadWidget(numberOnClick: _isPaused ? (_) {} : _handleNumberInput)),
         ],
       ),
     );
