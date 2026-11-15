@@ -130,6 +130,22 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
+  void _clearMatchingPeerNotes(int row, int col, int number) {
+    int boxStartRow = (row ~/ 3) * 3;
+    int boxStartCol = (col ~/ 3) * 3;
+
+    for (int i = 0; i < 9; i++) {
+      notesBoard[row][i].remove(number);
+      notesBoard[i][col].remove(number);
+    }
+
+    for (int r = boxStartRow; r < boxStartRow + 3; r++) {
+      for (int c = boxStartCol; c < boxStartCol + 3; c++) {
+        notesBoard[r][c].remove(number);
+      }
+    }
+  }
+
   void _useHint() {
     List<Point<int>> availableCells = [];
     for (int r = 0; r < 9; r++) {
@@ -145,13 +161,66 @@ class _GameScreenState extends State<GameScreen> {
     final randomCell = availableCells[Random().nextInt(availableCells.length)];
     int r = randomCell.x;
     int c = randomCell.y;
+    int correctValue = solverBoard[r][c];
 
     setState(() {
       _recordHistory(r, c);
-      gameBoard[r][c] = solverBoard[r][c];
+      gameBoard[r][c] = correctValue;
       userInputMap[r][c] = true;
       notesBoard[r][c].clear();
+      _clearMatchingPeerNotes(r, c, correctValue);
       selectedContainerIndex = r * 9 + c;
+
+      if (_checkGameSuccess()) {
+        _showSuccessDialog();
+      }
+    });
+  }
+
+  void _handleNumberInput(int value) {
+    if (selectedContainerIndex == -1) return;
+
+    int row = selectedContainerIndex ~/ 9;
+    int col = selectedContainerIndex % 9;
+
+    // Prevent modifying prefilled cells or locked-in correct cells
+    if (initialPrefilledMap[row][col]) return;
+    if (gameBoard[row][col] != 0 && gameBoard[row][col] == solverBoard[row][col]) {
+      return;
+    }
+
+    setState(() {
+      if (_isNoteMode) {
+        // Ignore note input if a number is already placed in this cell
+        if (gameBoard[row][col] != 0) return;
+
+        _recordHistory(row, col);
+        if (notesBoard[row][col].contains(value)) {
+          notesBoard[row][col].remove(value);
+        } else {
+          notesBoard[row][col].add(value);
+        }
+        return;
+      }
+
+      // Normal number entry
+      if (gameBoard[row][col] == value) return;
+
+      _recordHistory(row, col);
+      gameBoard[row][col] = value;
+      userInputMap[row][col] = true;
+      notesBoard[row][col].clear();
+
+      if (value != solverBoard[row][col]) {
+        mistakes++;
+
+        if (mistakes >= 3) {
+          _showFailedDialog();
+          return;
+        }
+      } else {
+        _clearMatchingPeerNotes(row, col, value);
+      }
 
       if (_checkGameSuccess()) {
         _showSuccessDialog();
@@ -171,6 +240,52 @@ class _GameScreenState extends State<GameScreen> {
         },
       ),
     );
+  }
+
+  void _showFailedDialog() {
+    _isPaused = true;
+    _timer?.cancel();
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => GameFailedDialog(
+        onRestart: () {
+          setState(() {
+            _startNewGame();
+          });
+        },
+      ),
+    );
+  }
+
+  void _showRestartConfirmDialog() {
+    final bool wasAlreadyPaused = _isPaused;
+    bool didRestart = false;
+
+    if (!wasAlreadyPaused) {
+      setState(() {
+        _isPaused = true;
+      });
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) => RestartConfirmDialog(
+        onConfirm: () {
+          didRestart = true;
+          setState(() {
+            _startNewGame();
+          });
+        },
+      ),
+    ).then((_) {
+      if (!didRestart && mounted && !wasAlreadyPaused) {
+        setState(() {
+          _isPaused = false;
+        });
+      }
+    });
   }
 
   int get _totalHoles {
@@ -222,19 +337,6 @@ class _GameScreenState extends State<GameScreen> {
         onResume: () {
           setState(() {
             _isPaused = false;
-          });
-        },
-      ),
-    );
-  }
-
-  void _showRestartConfirmDialog() {
-    showDialog(
-      context: context,
-      builder: (context) => RestartConfirmDialog(
-        onConfirm: () {
-          setState(() {
-            _startNewGame();
           });
         },
       ),
