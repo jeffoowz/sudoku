@@ -21,17 +21,6 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        actions: [
-          IconButton(
-            tooltip: "Messages",
-            onPressed: () {
-              // do something
-            },
-            icon: Badge(isLabelVisible: true, label: const Text("2"), offset: const Offset(8, -8), child: const Icon(Icons.message_outlined, size: 18)),
-          ),
-        ],
-      ),
       body: Center(
         child: Center(
           child: Column(
