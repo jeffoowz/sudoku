@@ -12,6 +12,7 @@ import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
 import 'package:sudoku/widget/dialog/game_reset_dialog.dart';
 import 'package:sudoku/widget/dialog/game_success_dialog.dart';
 import 'package:sudoku/widget/game_action_button_widget.dart';
+import 'package:sudoku/widget/game_board_widget.dart';
 import 'package:sudoku/widget/note_grid_widget.dart';
 import 'package:sudoku/widget/number_pad_widget.dart';
 
@@ -438,70 +439,20 @@ class _GameScreenState extends State<GameScreen> {
         children: [
           Expanded(
             flex: 7,
-            child: Padding(
-              padding: const EdgeInsets.all(5),
-              child: GridView.builder(
-                key: _gridKey,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 9, crossAxisSpacing: 4, mainAxisSpacing: 4),
-                itemCount: 81,
-                itemBuilder: (context, index) {
-                  int row = index ~/ 9;
-                  int col = index % 9;
-                  int value = gameBoard[row][col];
-                  Set<int> cellNotes = notesBoard[row][col];
-
-                  bool isSelected = index == selectedContainerIndex;
-                  bool isPrefilled = initialPrefilledMap[row][col];
-                  bool isUserEntered = userInputMap[row][col];
-
-                  bool isCorrect = value == solverBoard[row][col];
-
-                  BorderSide thinSide = BorderSide(color: Colors.grey.shade400, width: 0.8);
-                  BorderSide thickSide = const BorderSide(color: Colors.black87, width: 2.0);
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTap: _isPaused
-                        ? null
-                        : () {
-                            setState(() {
-                              selectedContainerIndex = index;
-                            });
-                          },
-                    child: Container(
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: _isPaused
-                            ? Colors.grey.shade200
-                            : _getCellBackgroundColor(row: row, col: col, value: value, isSelected: isSelected, isPrefilled: isPrefilled),
-                        border: isSelected && !_isPaused
-                            ? Border.all(color: Colors.blue, width: 2.5)
-                            : Border(
-                                top: row % 3 == 0 ? thickSide : thinSide,
-                                left: col % 3 == 0 ? thickSide : thinSide,
-                                right: col == 8 ? thickSide : BorderSide.none,
-                                bottom: row == 8 ? thickSide : BorderSide.none,
-                              ),
-                      ),
-                      child: _isPaused
-                          ? const SizedBox.shrink()
-                          : value != 0
-                          ? Text(
-                              '$value',
-                              style: TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.bold,
-                                color: !isUserEntered ? Colors.black : (isCorrect ? Colors.blue : Colors.red),
-                              ),
-                            )
-                          : cellNotes.isNotEmpty
-                          ? NoteGridWidget(notes: cellNotes, highlightedNumber: selectedValue)
-                          : const SizedBox.shrink(),
-                    ),
-                  );
-                },
-              ),
+            child: GameBoardWidget(
+              gridKey: _gridKey,
+              gameBoard: gameBoard,
+              solverBoard: solverBoard,
+              userInputMap: userInputMap,
+              initialPrefilledMap: initialPrefilledMap,
+              notesBoard: notesBoard,
+              selectedContainerIndex: selectedContainerIndex,
+              isPaused: _isPaused,
+              onCellTap: (index) {
+                setState(() {
+                  selectedContainerIndex = index;
+                });
+              },
             ),
           ),
           GameActionButtonWidget(
