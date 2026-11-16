@@ -7,8 +7,10 @@ import 'package:sudoku/router.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-    unawaited(MobileAds.instance.initialize());
 
+  if (!kIsWeb) {
+    MobileAds.instance.initialize();
+  }
   runApp(MainApp());
 }
 

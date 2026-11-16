@@ -1,4 +1,6 @@
 import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -38,10 +40,7 @@ class AdHelper {
 class AdBanner extends StatefulWidget {
   final AdSize adSize;
 
-  const AdBanner({
-    super.key,
-    this.adSize = AdSize.banner,
-  });
+  const AdBanner({super.key, this.adSize = AdSize.banner});
 
   @override
   State<AdBanner> createState() => _AdBannerState();
@@ -58,6 +57,9 @@ class _AdBannerState extends State<AdBanner> {
   }
 
   void _loadBanner() {
+    if (kIsWeb) {
+      return;
+    }
     _bannerAd = BannerAd(
       adUnitId: AdHelper.bannerAdUnitId,
       size: widget.adSize,
@@ -88,7 +90,7 @@ class _AdBannerState extends State<AdBanner> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isLoaded || _bannerAd == null) {
+    if (!_isLoaded || _bannerAd == null || kIsWeb) {
       return const SizedBox.shrink();
     }
 
@@ -111,7 +113,7 @@ class AdInterstitial {
 
   /// Preload the interstitial ad ahead of time (e.g., in initState)
   static void load() {
-    if (_isLoading || _interstitialAd != null) return;
+    if (_isLoading || _interstitialAd != null || kIsWeb) return;
     _isLoading = true;
 
     InterstitialAd.load(
@@ -169,12 +171,7 @@ class AdRewarded extends StatefulWidget {
   final int hintsPerAd;
   final String label;
 
-  const AdRewarded({
-    super.key,
-    required this.onHintEarned,
-    this.hintsPerAd = 1,
-    this.label = 'Watch Ad for +1 Hint',
-  });
+  const AdRewarded({super.key, required this.onHintEarned, this.hintsPerAd = 1, this.label = 'Watch Ad for +1 Hint'});
 
   @override
   State<AdRewarded> createState() => _AdRewardedState();
@@ -186,6 +183,9 @@ class _AdRewardedState extends State<AdRewarded> {
 
   @override
   void initState() {
+    if (kIsWeb) {
+      return;
+    }
     super.initState();
     _loadRewardedAd();
   }
@@ -219,7 +219,7 @@ class _AdRewardedState extends State<AdRewarded> {
   }
 
   void _showRewardedAd() {
-    if (!_isAdReady || _rewardedAd == null) return;
+    if (!_isAdReady || _rewardedAd == null || kIsWeb) return;
 
     _rewardedAd!.fullScreenContentCallback = FullScreenContentCallback(
       onAdDismissedFullScreenContent: (ad) {
