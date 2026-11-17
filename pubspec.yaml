@@ -17,6 +17,7 @@ dependencies:
   sqflite: ^2.4.5
   material_ui: ^1.11.0
   google_mobile_ads: ^9.2.0
+  package_info_plus: ^10.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
