@@ -4,9 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/router.dart';
+import 'package:sudoku/util/package_info.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initPackageInfo();
 
   if (!kIsWeb) {
     MobileAds.instance.initialize();
