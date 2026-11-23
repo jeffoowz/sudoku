@@ -27,7 +27,7 @@ class GameBoardWidget extends StatelessWidget {
 
   Color _getCellBackgroundColor({required int row, required int col, required int value, required bool isSelected, required bool isPrefilled}) {
     if (isSelected) {
-      return Colors.blue.withOpacity(0.25);
+      return Colors.blue.withValues(alpha: 0.25);
     }
 
     if (selectedContainerIndex != -1) {
@@ -36,7 +36,7 @@ class GameBoardWidget extends StatelessWidget {
       int selectedValue = gameBoard[selectedRow][selectedCol];
 
       if (value != 0 && value == selectedValue) {
-        return Colors.blue.withOpacity(0.18);
+        return Colors.blue.withValues(alpha: 0.18);
       }
 
       bool isSameRow = row == selectedRow;
@@ -44,7 +44,7 @@ class GameBoardWidget extends StatelessWidget {
       bool isSameBox = (row ~/ 3 == selectedRow ~/ 3) && (col ~/ 3 == selectedCol ~/ 3);
 
       if (isSameRow || isSameCol || isSameBox) {
-        return Colors.blueGrey.withOpacity(0.12);
+        return Colors.blueGrey.withValues(alpha: 0.12);
       }
     }
 

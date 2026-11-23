@@ -1,25 +1,25 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/model/game_history.dart';
 import 'package:sudoku/provider/ad_provider.dart';
 import 'package:sudoku/service/game_service.dart';
-import 'package:sudoku/widget/dialog/go_back_dialog.dart';
 import 'package:sudoku/widget/dialog/game_failed_dialog.dart';
 import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
 import 'package:sudoku/widget/dialog/game_reset_dialog.dart';
 import 'package:sudoku/widget/dialog/game_success_dialog.dart';
+import 'package:sudoku/widget/dialog/go_back_dialog.dart';
 import 'package:sudoku/widget/game_action_button_widget.dart';
 import 'package:sudoku/widget/game_board_widget.dart';
-import 'package:sudoku/widget/note_grid_widget.dart';
 import 'package:sudoku/widget/number_pad_widget.dart';
 
 class GameScreen extends StatefulWidget {
   final Difficulty? difficulty;
   final String? gameId;
+
   const GameScreen({super.key, this.difficulty, this.gameId});
 
   @override
@@ -379,41 +379,8 @@ class _GameScreenState extends State<GameScreen> {
     });
   }
 
-  Color _getCellBackgroundColor({required int row, required int col, required int value, required bool isSelected, required bool isPrefilled}) {
-    if (isSelected) {
-      return Colors.blue.withOpacity(0.25);
-    }
-
-    if (selectedContainerIndex != -1) {
-      int selectedRow = selectedContainerIndex ~/ 9;
-      int selectedCol = selectedContainerIndex % 9;
-      int selectedValue = gameBoard[selectedRow][selectedCol];
-
-      // Highlight matching numbers across the board
-      if (value != 0 && value == selectedValue) {
-        return Colors.blue.withOpacity(0.18);
-      }
-
-      // Highlight same row, column, or 3x3 box
-      bool isSameRow = row == selectedRow;
-      bool isSameCol = col == selectedCol;
-      bool isSameBox = (row ~/ 3 == selectedRow ~/ 3) && (col ~/ 3 == selectedCol ~/ 3);
-
-      if (isSameRow || isSameCol || isSameBox) {
-        return Colors.blueGrey.withOpacity(0.12);
-      }
-    }
-
-    return isPrefilled ? Colors.grey.shade100 : Colors.white;
-  }
-
   @override
   Widget build(BuildContext context) {
-    int selectedValue = 0;
-    if (selectedContainerIndex != -1) {
-      selectedValue = gameBoard[selectedContainerIndex ~/ 9][selectedContainerIndex % 9];
-    }
-
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
