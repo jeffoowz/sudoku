@@ -13,7 +13,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [MainScreen(), DailyChallengeScreen(), ProfileScreen()];
+  final List<Widget> _screens = const [
+    MainScreen(),
+    // DailyChallengeScreen(),
+    ProfileScreen(),
+  ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -27,7 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         destinations: [
           NavigationDestination(icon: Icon(Icons.home), label: 'Main'),
-          NavigationDestination(icon: Icon(Icons.calendar_today), label: 'Daily Challenge'),
+          // NavigationDestination(icon: Icon(Icons.calendar_today), label: 'Daily Challenge'),
           NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),

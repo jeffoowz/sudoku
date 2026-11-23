@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+import 'package:sudoku/migration/base_migration.dart';
 
 class DatabaseProvider {
   static const _dbName = 'sudoku.db';
@@ -20,15 +21,12 @@ class DatabaseProvider {
 
     return await openDatabase(
       path,
-      version: 1,
-      onCreate: (Database db, int version) async {},
+      version: currentVersion,
+      onCreate: (Database db, int version) async {
+        await onDatabaseMigration(db, 0, version);
+      },
       onUpgrade: (Database db, int oldVersion, int newVersion) async {
-        for (int i = oldVersion; i < newVersion; i++) {
-          switch (i) {
-            case 1:
-              break;
-          }
-        }
+        await onDatabaseMigration(db, oldVersion, newVersion);
       },
     );
   }

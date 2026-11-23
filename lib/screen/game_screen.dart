@@ -468,6 +468,7 @@ class _GameScreenState extends State<GameScreen> {
             },
             onHint: hintsRemaining > 0 ? _useHint : () {},
           ),
+          Spacer(),
           Expanded(flex: 2, child: NumberPadWidget(numberOnClick: _isPaused ? (_) {} : _handleNumberInput)),
           AdBanner(),
         ],
