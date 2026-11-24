@@ -27,26 +27,6 @@ class _MainScreenState extends State<MainScreen> {
             spacing: 15,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                height: MediaQuery.sizeOf(context).height * 0.2,
-                width: MediaQuery.sizeOf(context).width * 0.3,
-                decoration: BoxDecoration(color: Colors.blue, borderRadius: BorderRadiusGeometry.all(Radius.circular(15))),
-                padding: EdgeInsets.all(10),
-                child: Column(
-                  spacing: 10,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Icon(Icons.calendar_month, color: Colors.yellowAccent),
-                    Text("Daily Challenge", style: TextStyle(color: Colors.white)),
-                    Text(DateFormat.MMMMd().format(DateTime.now()), style: TextStyle(color: Colors.white)),
-                    TextButton(
-                      onPressed: () {},
-                      child: Text("Play", style: TextStyle(color: Colors.white)),
-                    ),
-                  ],
-                ),
-              ),
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.04,
                 width: MediaQuery.sizeOf(context).width * 0.5,
