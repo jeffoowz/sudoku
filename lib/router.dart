@@ -3,9 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/screen/game_screen.dart';
 import 'package:sudoku/screen/home_screen.dart';
-import 'package:sudoku/screen/profile/about_game_screen.dart';
-import 'package:sudoku/screen/profile/setting_screen.dart';
-import 'package:sudoku/screen/profile_screen.dart';
+import 'package:sudoku/screen/setting_screen.dart';
+import 'package:sudoku/screen/statistic_screen.dart';
 
 final GoRouter router = GoRouter(
   routes: <RouteBase>[
@@ -13,12 +12,6 @@ final GoRouter router = GoRouter(
       path: '/',
       builder: (BuildContext context, GoRouterState state) {
         return HomeScreen();
-      },
-    ),
-    GoRoute(
-      path: '/profile',
-      builder: (BuildContext context, GoRouterState state) {
-        return ProfileScreen();
       },
     ),
     GoRoute(
@@ -35,21 +28,15 @@ final GoRouter router = GoRouter(
       },
     ),
     GoRoute(
-      path: "/profile",
+      path: "/statistic",
       builder: (BuildContext context, GoRouterState state) {
-        return ProfileScreen();
+        return StatisticScreen();
       },
     ),
     GoRoute(
       path: "/setting",
       builder: (BuildContext context, GoRouterState state) {
         return SettingScreen();
-      },
-    ),
-    GoRoute(
-      path: "/about-game",
-      builder: (BuildContext context, GoRouterState state) {
-        return AboutGameScreen();
       },
     ),
   ],

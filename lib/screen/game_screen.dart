@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/model/game_history.dart';
-import 'package:sudoku/provider/ad_provider.dart';
 import 'package:sudoku/service/game_service.dart';
 import 'package:sudoku/widget/dialog/game_failed_dialog.dart';
 import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
@@ -437,7 +436,6 @@ class _GameScreenState extends State<GameScreen> {
           ),
           Spacer(),
           Expanded(flex: 2, child: NumberPadWidget(numberOnClick: _isPaused ? (_) {} : _handleNumberInput)),
-          AdBanner(),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/screen/main_screen.dart';
-import 'package:sudoku/screen/profile_screen.dart';
+import 'package:sudoku/screen/setting_screen.dart';
+import 'package:sudoku/screen/statistic_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,11 +13,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
 
-  final List<Widget> _screens = const [
-    MainScreen(),
-    // DailyChallengeScreen(),
-    ProfileScreen(),
-  ];
+  final List<Widget> _screens = const [MainScreen(), StatisticScreen(), SettingScreen()];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -30,8 +27,8 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         destinations: [
           NavigationDestination(icon: Icon(Icons.home), label: 'Main'),
-          // NavigationDestination(icon: Icon(Icons.calendar_today), label: 'Daily Challenge'),
-          NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+          NavigationDestination(icon: Icon(Icons.calendar_today), label: 'Statistic'),
+          NavigationDestination(icon: Icon(Icons.person), label: 'Setting'),
         ],
       ),
     );
