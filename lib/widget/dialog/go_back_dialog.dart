@@ -9,7 +9,7 @@ class GoBackDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return AlertDialog(
       title: const Text('Leave Game?'),
-      content: const Text('Are you sure you want to go back to the main screen? Your current progress will be lost.'),
+      content: const Text('Are you sure you want to go back to the main screen?'),
       actions: [
         TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
         TextButton(

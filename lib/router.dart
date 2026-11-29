@@ -11,7 +11,7 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/',
       builder: (BuildContext context, GoRouterState state) {
-        return MainScreen();
+        return const MainScreen();
       },
     ),
     GoRoute(
@@ -19,24 +19,28 @@ final GoRouter router = GoRouter(
       builder: (BuildContext context, GoRouterState state) {
         final gameId = state.uri.queryParameters['gameId'];
         final String? difficulty = state.uri.queryParameters['difficulty'];
+        final bool isContinue = state.uri.queryParameters['isContinue'] == 'true';
         Difficulty difficultyEnum = Difficulty.MEDIUM;
         if (difficulty != null) {
-          difficultyEnum = Difficulty.values.firstWhere((e) => e.toString() == 'Difficulty.$difficulty');
+          difficultyEnum = Difficulty.values.firstWhere(
+            (e) => e.toString() == 'Difficulty.$difficulty' || e.name == difficulty,
+            orElse: () => Difficulty.MEDIUM,
+          );
         }
 
-        return GameScreen(gameId: gameId, difficulty: difficultyEnum);
+        return GameScreen(gameId: gameId, difficulty: difficultyEnum, isContinue: isContinue);
       },
     ),
     GoRoute(
       path: "/statistic",
       builder: (BuildContext context, GoRouterState state) {
-        return StatisticScreen();
+        return const StatisticScreen();
       },
     ),
     GoRoute(
       path: "/setting",
       builder: (BuildContext context, GoRouterState state) {
-        return SettingScreen();
+        return const SettingScreen();
       },
     ),
   ],

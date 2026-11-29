@@ -6,6 +6,7 @@ class Submission {
   final DateTime startTime;
   final DateTime finishedTime;
   final bool isWon; // Added to explicitly track wins vs. quits/losses
+  final bool isCompleted; // Added to explicitly track completed vs uncompleted/abandoned games
 
   Submission({
     this.id,
@@ -15,10 +16,11 @@ class Submission {
     required this.startTime,
     required this.finishedTime,
     required this.isWon,
+    this.isCompleted = true,
   });
 
   int get durationInSeconds => finishedTime.difference(startTime).inSeconds;
-  bool get isFlawlessWin => isWon && mistakeCount == 0;
+  bool get isFlawlessWin => isWon && isCompleted && mistakeCount == 0;
 
   Map<String, dynamic> toMap() {
     return {
@@ -30,6 +32,7 @@ class Submission {
       'finished_time': finishedTime.millisecondsSinceEpoch,
       'duration_seconds': durationInSeconds, // Stored for fast SQL MIN/AVG queries
       'is_won': isWon ? 1 : 0,
+      'is_completed': isCompleted ? 1 : 0,
     };
   }
 
@@ -42,6 +45,7 @@ class Submission {
       startTime: DateTime.fromMillisecondsSinceEpoch(map['start_time'] as int),
       finishedTime: DateTime.fromMillisecondsSinceEpoch(map['finished_time'] as int),
       isWon: (map['is_won'] as int) == 1,
+      isCompleted: map['is_completed'] == null ? true : (map['is_completed'] as int) == 1,
     );
   }
 }

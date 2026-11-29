@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sudoku/model/submission.dart';
+import 'package:sudoku/repository/saved_game_repository.dart';
+import 'package:sudoku/repository/submission_repository.dart';
 
 Widget generateMenuItem(BuildContext context, String difficulty, String displayText) {
   return Expanded(
@@ -7,8 +10,26 @@ Widget generateMenuItem(BuildContext context, String difficulty, String displayT
       width: double.infinity,
       child: TextButton(
         style: TextButton.styleFrom(),
-        onPressed: () {
-          context.go(Uri(path: '/game', queryParameters: {'difficulty': difficulty}).toString());
+        onPressed: () async {
+          final savedRepo = SavedGameRepository();
+          final activeSavedGame = await savedRepo.getSavedGame();
+          if (activeSavedGame != null) {
+            final submission = Submission(
+              difficulty: activeSavedGame.difficulty,
+              mistakeCount: activeSavedGame.mistakes,
+              maxMistakeAllowed: 3,
+              startTime: activeSavedGame.startTime,
+              finishedTime: DateTime.now(),
+              isWon: false,
+              isCompleted: false,
+            );
+            await SubmissionRepository().insertSubmission(submission);
+            await savedRepo.clearSavedGame();
+          }
+
+          if (context.mounted) {
+            context.go(Uri(path: '/game', queryParameters: {'difficulty': difficulty}).toString());
+          }
         },
         child: Text(displayText),
       ),
@@ -20,7 +41,7 @@ class StartNewGameDialog extends StatelessWidget {
   const StartNewGameDialog({super.key});
   @override
   Widget build(BuildContext context) {
-    final List<Map> menuItem = [
+    final List<Map<String, String>> menuItem = [
       {"difficulty": "EASY", "displayText": "Easy"},
       {"difficulty": "MEDIUM", "displayText": "Medium"},
       {"difficulty": "HARD", "displayText": "Hard"},
@@ -35,7 +56,7 @@ class StartNewGameDialog extends StatelessWidget {
       child: Column(
         spacing: 5,
         children: menuItem.map((item) {
-          return generateMenuItem(context, item["difficulty"], item["displayText"]);
+          return generateMenuItem(context, item["difficulty"]!, item["displayText"]!);
         }).toList(),
       ),
     );

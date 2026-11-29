@@ -78,7 +78,7 @@ class GameBoardWidget extends StatelessWidget {
           bool isCorrect = value == solverBoard[row][col];
 
           BorderSide thinSide = BorderSide(color: Colors.grey.shade400, width: 0.8);
-          BorderSide thickSide = const BorderSide(color: Colors.black87, width: 2.0);
+          BorderSide thickSide = BorderSide(color: Colors.grey.shade400, width: 0.8);
 
           return GestureDetector(
             behavior: HitTestBehavior.opaque,

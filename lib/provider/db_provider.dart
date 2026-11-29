@@ -4,7 +4,7 @@ import 'package:sudoku/migration/base_migration.dart';
 
 class DatabaseProvider {
   static const _dbName = 'sudoku.db';
-  static const currentVersion = 1;
+  static const currentVersion = 2;
 
   static Database? database;
   Future<Database> getDBConnect() async {

@@ -44,7 +44,7 @@ class _StatisticScreenState extends State<StatisticScreen> {
     });
 
     final stats = await _repository.getStatistics(difficulty: _selectedDifficulty);
-    final history = await _repository.getSubmissions(difficulty: _selectedDifficulty, limit: 30);
+    final history = await _repository.getSubmissions(difficulty: _selectedDifficulty, limit: 3);
 
     if (mounted) {
       setState(() {
@@ -228,10 +228,10 @@ class _StatisticScreenState extends State<StatisticScreen> {
       children: [
         _buildStatTile(icon: Icons.play_circle_fill_outlined, iconColor: Colors.blue, label: 'Games Started', value: '${stats.gamesStarted}'),
         _buildStatTile(icon: Icons.emoji_events_outlined, iconColor: Colors.amber.shade700, label: 'Games Won', value: '${stats.gamesWon}'),
+        _buildStatTile(icon: Icons.pause_circle_outline, iconColor: Colors.orange, label: 'Uncompleted', value: '${stats.uncompletedGames}'),
         _buildStatTile(icon: Icons.stars_outlined, iconColor: Colors.purple, label: 'Flawless Wins', value: '${stats.flawlessWins}'),
         _buildStatTile(icon: Icons.timer_outlined, iconColor: Colors.green, label: 'Best Time', value: stats.formattedBestTime),
-        _buildStatTile(icon: Icons.speed_outlined, iconColor: Colors.orange, label: 'Average Time', value: stats.formattedAverageTime),
-        _buildStatTile(icon: Icons.percent_outlined, iconColor: Colors.teal, label: 'Win Rate', value: '${stats.winRate.toStringAsFixed(1)}%'),
+        _buildStatTile(icon: Icons.speed_outlined, iconColor: Colors.deepOrange, label: 'Average Time', value: stats.formattedAverageTime),
       ],
     );
   }
@@ -307,11 +307,15 @@ class _StatisticScreenState extends State<StatisticScreen> {
           orElse: () => {'label': sub.difficulty},
         )['label']!;
 
+        final IconData resultIcon = sub.isWon ? Icons.check_circle : (sub.isCompleted ? Icons.cancel : Icons.pause_circle_outline);
+        final Color resultColor = sub.isWon ? Colors.green : (sub.isCompleted ? Colors.red : Colors.orange);
+        final String resultText = sub.isWon ? 'Won' : (sub.isCompleted ? 'Failed' : 'Uncompleted');
+
         return Card(
           margin: const EdgeInsets.only(bottom: 8.0),
           child: ListTile(
             contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
-            leading: Icon(sub.isWon ? Icons.check_circle : Icons.cancel, color: sub.isWon ? Colors.green : Colors.red, size: 32),
+            leading: Icon(resultIcon, color: resultColor, size: 32),
             title: Row(
               children: [
                 Text(difficultyLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
@@ -341,8 +345,8 @@ class _StatisticScreenState extends State<StatisticScreen> {
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppTheme.textPrimary),
                 ),
                 Text(
-                  sub.isWon ? 'Won' : 'Failed',
-                  style: TextStyle(fontSize: 12, color: sub.isWon ? Colors.green : Colors.red, fontWeight: FontWeight.w600),
+                  resultText,
+                  style: TextStyle(fontSize: 12, color: resultColor, fontWeight: FontWeight.w600),
                 ),
               ],
             ),

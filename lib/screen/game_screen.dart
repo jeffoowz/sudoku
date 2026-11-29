@@ -5,7 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/model/game_history.dart';
+import 'package:sudoku/model/saved_game.dart';
 import 'package:sudoku/model/submission.dart';
+import 'package:sudoku/repository/saved_game_repository.dart';
 import 'package:sudoku/repository/submission_repository.dart';
 import 'package:sudoku/service/game_service.dart';
 import 'package:sudoku/widget/dialog/game_failed_dialog.dart';
@@ -20,17 +22,20 @@ import 'package:sudoku/widget/number_pad_widget.dart';
 class GameScreen extends StatefulWidget {
   final Difficulty? difficulty;
   final String? gameId;
+  final bool isContinue;
 
-  const GameScreen({super.key, this.difficulty, this.gameId});
+  const GameScreen({super.key, this.difficulty, this.gameId, this.isContinue = false});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
 }
 
 class _GameScreenState extends State<GameScreen> {
-  int hintsRemaining = 100;
-  static const int maxHints = 100;
+  int hintsRemaining = 3;
+  static const int maxHints = 3;
   final GameService gameService = GameService();
+  final SavedGameRepository _savedGameRepository = SavedGameRepository();
+
   late List<List<int>> gameBoard;
   late List<List<int>> solverBoard;
   late List<List<bool>> userInputMap;
@@ -48,20 +53,55 @@ class _GameScreenState extends State<GameScreen> {
   Key _gridKey = UniqueKey();
   DateTime? _gameStartTime;
   bool _hasSavedSubmission = false;
+  bool _isBoardInitialized = false;
 
   @override
   void initState() {
     super.initState();
-    _startNewGame();
+    if (widget.isContinue) {
+      _loadSavedGame();
+    } else {
+      _startNewGame(isInitial: true);
+    }
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    if (_isBoardInitialized && !_hasSavedSubmission && !_checkGameSuccess() && mistakes < 3) {
+      _saveProgress();
+    }
     super.dispose();
   }
 
-  void _saveSubmission({required bool isWon}) {
+  Future<void> _loadSavedGame() async {
+    final savedGame = await _savedGameRepository.getSavedGame();
+    if (savedGame != null && mounted) {
+      setState(() {
+        _gridKey = UniqueKey();
+        gameBoard = savedGame.gameBoard;
+        solverBoard = savedGame.solverBoard;
+        userInputMap = savedGame.userInputMap;
+        initialPrefilledMap = savedGame.initialPrefilledMap;
+        notesBoard = savedGame.notesBoard;
+        mistakes = savedGame.mistakes;
+        hintsRemaining = savedGame.hintsRemaining;
+        _elapsedSeconds = savedGame.elapsedSeconds;
+        _gameStartTime = savedGame.startTime;
+        _hasSavedSubmission = false;
+        _history.clear();
+        _isNoteMode = false;
+        selectedContainerIndex = -1;
+        _isPaused = false;
+        _isBoardInitialized = true;
+        _startTimer();
+      });
+    } else {
+      _startNewGame(isInitial: true);
+    }
+  }
+
+  void _saveSubmission({required bool isWon, bool isCompleted = true}) {
     if (_hasSavedSubmission) return;
     _hasSavedSubmission = true;
     final startTime = _gameStartTime ?? DateTime.now().subtract(Duration(seconds: _elapsedSeconds));
@@ -72,14 +112,38 @@ class _GameScreenState extends State<GameScreen> {
       startTime: startTime,
       finishedTime: DateTime.now(),
       isWon: isWon,
+      isCompleted: isCompleted,
     );
     SubmissionRepository().insertSubmission(submission);
+    _savedGameRepository.clearSavedGame();
+  }
+
+  void _recordUncompletedSubmission() {
+    _saveSubmission(isWon: false, isCompleted: false);
+  }
+
+  void _saveProgress() {
+    if (!_isBoardInitialized || _hasSavedSubmission || _checkGameSuccess() || mistakes >= 3) return;
+    final savedGame = SavedGame(
+      difficulty: (widget.difficulty ?? Difficulty.MEDIUM).name,
+      gameBoard: gameBoard,
+      solverBoard: solverBoard,
+      userInputMap: userInputMap,
+      initialPrefilledMap: initialPrefilledMap,
+      notesBoard: notesBoard,
+      mistakes: mistakes,
+      hintsRemaining: hintsRemaining,
+      elapsedSeconds: _elapsedSeconds,
+      startTime: _gameStartTime ?? DateTime.now(),
+      updatedAt: DateTime.now(),
+    );
+    _savedGameRepository.saveGame(savedGame);
   }
 
   void _startTimer() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (!_isPaused) {
+      if (!_isPaused && mounted) {
         setState(() {
           _elapsedSeconds++;
         });
@@ -93,7 +157,10 @@ class _GameScreenState extends State<GameScreen> {
     return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
-  void _startNewGame() {
+  void _startNewGame({bool isInitial = false}) {
+    if (!isInitial && _isBoardInitialized && !_hasSavedSubmission && _gameStartTime != null) {
+      _recordUncompletedSubmission();
+    }
     _gridKey = UniqueKey();
     _gameStartTime = DateTime.now();
     _hasSavedSubmission = false;
@@ -112,7 +179,9 @@ class _GameScreenState extends State<GameScreen> {
     hintsRemaining = maxHints;
     _elapsedSeconds = 0;
     _isPaused = false;
+    _isBoardInitialized = true;
     _startTimer();
+    _saveProgress();
   }
 
   void _recordHistory(int row, int col) {
@@ -136,6 +205,7 @@ class _GameScreenState extends State<GameScreen> {
       notesBoard[lastMove.row][lastMove.col] = Set<int>.from(lastMove.previousNotes);
       selectedContainerIndex = lastMove.row * 9 + lastMove.col;
     });
+    _saveProgress();
   }
 
   void _eraseCell() {
@@ -144,7 +214,6 @@ class _GameScreenState extends State<GameScreen> {
     int col = selectedContainerIndex % 9;
     if (initialPrefilledMap[row][col]) return;
 
-    // Only record history if there is actually something to erase
     if (gameBoard[row][col] == 0 && notesBoard[row][col].isEmpty) return;
 
     setState(() {
@@ -153,6 +222,7 @@ class _GameScreenState extends State<GameScreen> {
       userInputMap[row][col] = false;
       notesBoard[row][col].clear();
     });
+    _saveProgress();
   }
 
   void _clearMatchingPeerNotes(int row, int col, int number) {
@@ -199,11 +269,14 @@ class _GameScreenState extends State<GameScreen> {
       selectedContainerIndex = r * 9 + c;
       if (_checkGameSuccess()) {
         _showSuccessDialog();
+      } else {
+        _saveProgress();
       }
     });
   }
 
   int get _filledCount {
+    if (!_isBoardInitialized) return 0;
     int count = 0;
     for (int r = 0; r < 9; r++) {
       for (int c = 0; c < 9; c++) {
@@ -220,7 +293,6 @@ class _GameScreenState extends State<GameScreen> {
     int row = selectedContainerIndex ~/ 9;
     int col = selectedContainerIndex % 9;
 
-    // Prevent modifying prefilled cells or locked-in correct cells
     if (initialPrefilledMap[row][col]) return;
     if (gameBoard[row][col] != 0 && gameBoard[row][col] == solverBoard[row][col]) {
       return;
@@ -230,13 +302,11 @@ class _GameScreenState extends State<GameScreen> {
       if (_isNoteMode) {
         _recordHistory(row, col);
 
-        // Clear any wrong number in the cell before adding notes
         if (gameBoard[row][col] != 0) {
           gameBoard[row][col] = 0;
           userInputMap[row][col] = false;
         }
 
-        // Create a new Set instance so NoteGridWidget detects the change
         final updatedNotes = Set<int>.from(notesBoard[row][col]);
         if (updatedNotes.contains(value)) {
           updatedNotes.remove(value);
@@ -244,10 +314,10 @@ class _GameScreenState extends State<GameScreen> {
           updatedNotes.add(value);
         }
         notesBoard[row][col] = updatedNotes;
+        _saveProgress();
         return;
       }
 
-      // Normal number entry
       if (gameBoard[row][col] == value) return;
       _recordHistory(row, col);
       gameBoard[row][col] = value;
@@ -259,19 +329,22 @@ class _GameScreenState extends State<GameScreen> {
         if (mistakes >= 3) {
           _showFailedDialog();
           return;
+        } else {
+          _saveProgress();
         }
       } else {
         _clearMatchingPeerNotes(row, col, value);
-      }
-
-      if (_checkGameSuccess()) {
-        _showSuccessDialog();
+        if (_checkGameSuccess()) {
+          _showSuccessDialog();
+        } else {
+          _saveProgress();
+        }
       }
     });
   }
 
   void _showSuccessDialog() {
-    _saveSubmission(isWon: true);
+    _saveSubmission(isWon: true, isCompleted: true);
     _isPaused = true;
     _timer?.cancel();
 
@@ -289,7 +362,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _showFailedDialog() {
-    _saveSubmission(isWon: false);
+    _saveSubmission(isWon: false, isCompleted: true);
     _isPaused = true;
     _timer?.cancel();
 
@@ -336,6 +409,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   int get _totalHoles {
+    if (!_isBoardInitialized) return 0;
     int count = 0;
     for (var row in initialPrefilledMap) {
       for (var isPrefilled in row) {
@@ -346,6 +420,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   bool _checkGameSuccess() {
+    if (!_isBoardInitialized) return false;
     for (int r = 0; r < 9; r++) {
       for (int c = 0; c < 9; c++) {
         if (gameBoard[r][c] != solverBoard[r][c]) {
@@ -360,6 +435,7 @@ class _GameScreenState extends State<GameScreen> {
     setState(() {
       _isPaused = true;
     });
+    _saveProgress();
 
     showDialog(
       context: context,
@@ -386,13 +462,14 @@ class _GameScreenState extends State<GameScreen> {
         _isPaused = true;
       });
     }
+    _saveProgress();
 
     showDialog(
       context: context,
       builder: (context) => GoBackDialog(
         onConfirm: () {
           didExit = true;
-          this.context.go('/'); // Navigates directly to HomeScreen
+          this.context.go('/');
         },
       ),
     ).then((_) {
@@ -406,13 +483,17 @@ class _GameScreenState extends State<GameScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_isBoardInitialized) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
     return Scaffold(
       appBar: AppBar(
         centerTitle: true,
         title: Text("$_filledCount / $_totalHoles"),
         leading: IconButton(tooltip: 'Back to Main Screen', icon: const Icon(Icons.arrow_back), onPressed: _showExitConfirmDialog),
         actions: [
-          IconButton(onPressed: _showRestartConfirmDialog, icon: Icon(Icons.restart_alt)),
+          IconButton(onPressed: _showRestartConfirmDialog, icon: const Icon(Icons.restart_alt)),
           IconButton(
             tooltip: _isPaused ? 'Resume' : 'Pause',
             onPressed: () {
@@ -461,7 +542,7 @@ class _GameScreenState extends State<GameScreen> {
             hintsRemaining: hintsRemaining,
             onHint: hintsRemaining > 0 ? _useHint : () {},
           ),
-          Spacer(),
+          const Spacer(),
           Expanded(flex: 2, child: NumberPadWidget(numberOnClick: _isPaused ? (_) {} : _handleNumberInput)),
         ],
       ),
