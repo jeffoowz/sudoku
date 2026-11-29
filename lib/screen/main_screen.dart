@@ -4,6 +4,8 @@ import 'package:sudoku/model/saved_game.dart';
 import 'package:sudoku/repository/saved_game_repository.dart';
 import 'package:sudoku/widget/dialog/start_new_game_dialog.dart';
 
+import '../util/app_localizations.dart';
+
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key, this.hasStartedNewGame, this.hasStartedNewChallenge});
   final bool? hasStartedNewGame;
@@ -76,8 +78,8 @@ class _MainScreenState extends State<MainScreen> {
                   onPressed: () {
                     context.go(Uri(path: '/game', queryParameters: {'isContinue': 'true'}).toString());
                   },
-                  child: const Text(
-                    "Continue",
+                  child: Text(
+                    context.tr("continue_game"),
                     style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -92,8 +94,8 @@ class _MainScreenState extends State<MainScreen> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
                   ),
                   onPressed: _openNewGameDialog,
-                  child: const Text(
-                    "New Game",
+                  child: Text(
+                    context.tr("new_game"),
                     style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -111,7 +113,7 @@ class _MainScreenState extends State<MainScreen> {
                 onPressed: () {
                   context.go(Uri(path: '/statistic').toString());
                 },
-                child: const Text("Statistic", style: TextStyle(color: Colors.white, fontSize: 18)),
+                child: Text(context.tr("statistic"), style: TextStyle(color: Colors.white, fontSize: 18)),
               ),
             ),
             const SizedBox(height: 12.0),
@@ -126,7 +128,7 @@ class _MainScreenState extends State<MainScreen> {
                 onPressed: () {
                   context.go(Uri(path: '/setting').toString());
                 },
-                child: const Text("Setting", style: TextStyle(color: Colors.white, fontSize: 18)),
+                child: const Text(context.tr("setting"), style: TextStyle(color: Colors.white, fontSize: 18)),
               ),
             ),
           ],

@@ -14,4 +14,10 @@ List<String> v2SchemaScript = [
         start_time INTEGER NOT NULL,
         updated_at INTEGER NOT NULL
   ) ''',
+  ''' CREATE TABLE IF NOT EXISTS user_preferences (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        enable_sound INTEGER NOT NULL DEFAULT 1,
+        language TEXT NOT NULL DEFAULT 'en',
+        enable_error_count INTEGER NOT NULL DEFAULT 1
+  ) ''',
 ];

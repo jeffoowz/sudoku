@@ -7,8 +7,10 @@ import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/model/game_history.dart';
 import 'package:sudoku/model/saved_game.dart';
 import 'package:sudoku/model/submission.dart';
+import 'package:sudoku/model/user_preference.dart';
 import 'package:sudoku/repository/saved_game_repository.dart';
 import 'package:sudoku/repository/submission_repository.dart';
+import 'package:sudoku/repository/user_preference_repository.dart';
 import 'package:sudoku/service/game_service.dart';
 import 'package:sudoku/widget/dialog/game_failed_dialog.dart';
 import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
@@ -54,14 +56,25 @@ class _GameScreenState extends State<GameScreen> {
   DateTime? _gameStartTime;
   bool _hasSavedSubmission = false;
   bool _isBoardInitialized = false;
+  UserPreference _userPreference = UserPreference();
 
   @override
   void initState() {
     super.initState();
+    _loadPreferences();
     if (widget.isContinue) {
       _loadSavedGame();
     } else {
       _startNewGame(isInitial: true);
+    }
+  }
+
+  Future<void> _loadPreferences() async {
+    final pref = await UserPreferenceRepository().getPreferences();
+    if (mounted) {
+      setState(() {
+        _userPreference = pref;
+      });
     }
   }
 
@@ -326,7 +339,7 @@ class _GameScreenState extends State<GameScreen> {
 
       if (value != solverBoard[row][col]) {
         mistakes++;
-        if (mistakes >= 3) {
+        if (_userPreference.enableErrorCount && mistakes >= 3) {
           _showFailedDialog();
           return;
         } else {
