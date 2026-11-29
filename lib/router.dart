@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/screen/game_screen.dart';
-import 'package:sudoku/screen/home_screen.dart';
+import 'package:sudoku/screen/main_screen.dart';
 import 'package:sudoku/screen/setting_screen.dart';
 import 'package:sudoku/screen/statistic_screen.dart';
 
@@ -11,7 +11,7 @@ final GoRouter router = GoRouter(
     GoRoute(
       path: '/',
       builder: (BuildContext context, GoRouterState state) {
-        return HomeScreen();
+        return MainScreen();
       },
     ),
     GoRoute(

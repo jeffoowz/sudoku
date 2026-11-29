@@ -1,7 +1,9 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:intl/intl.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/screen/game_screen.dart';
+import 'package:sudoku/screen/setting_screen.dart';
+import 'package:sudoku/screen/statistic_screen.dart';
 import 'package:sudoku/widget/dialog/start_new_game_dialog.dart';
 
 class MainScreen extends StatefulWidget {
@@ -28,7 +30,15 @@ class _MainScreenState extends State<MainScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               SizedBox(
-                height: MediaQuery.sizeOf(context).height * 0.04,
+                child: Image.asset(
+                  'asset/image/logo.png',
+                  width: MediaQuery.sizeOf(context).width * 0.5,
+                  height: MediaQuery.sizeOf(context).width * 0.5,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              SizedBox(
+                height: MediaQuery.sizeOf(context).height * 0.05,
                 width: MediaQuery.sizeOf(context).width * 0.5,
                 child: TextButton(
                   style: TextButton.styleFrom(backgroundColor: Colors.blueAccent),
@@ -40,7 +50,29 @@ class _MainScreenState extends State<MainScreen> {
                       },
                     );
                   },
-                  child: Text("New Game", style: TextStyle(color: Colors.white)),
+                  child: Text("New Game", style: TextStyle(color: Colors.white, fontSize: 18)),
+                ),
+              ),
+              SizedBox(
+                height: MediaQuery.sizeOf(context).height * 0.05,
+                width: MediaQuery.sizeOf(context).width * 0.5,
+                child: TextButton(
+                  style: TextButton.styleFrom(backgroundColor: Colors.deepOrangeAccent),
+                  onPressed: () {
+                    context.go(Uri(path: '/statistic').toString());
+                  },
+                  child: Text("Statistic", style: TextStyle(color: Colors.white, fontSize: 18)),
+                ),
+              ),
+              SizedBox(
+                height: MediaQuery.sizeOf(context).height * 0.05,
+                width: MediaQuery.sizeOf(context).width * 0.5,
+                child: TextButton(
+                  style: TextButton.styleFrom(backgroundColor: Colors.grey),
+                  onPressed: () {
+                    context.go(Uri(path: '/setting').toString());
+                  },
+                  child: Text("Setting", style: TextStyle(color: Colors.white, fontSize: 18)),
                 ),
               ),
             ],
