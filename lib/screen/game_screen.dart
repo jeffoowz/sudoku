@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/model/game_history.dart';
+import 'package:sudoku/model/submission.dart';
+import 'package:sudoku/repository/submission_repository.dart';
 import 'package:sudoku/service/game_service.dart';
 import 'package:sudoku/widget/dialog/game_failed_dialog.dart';
 import 'package:sudoku/widget/dialog/game_pause_dialog.dart';
@@ -26,8 +28,8 @@ class GameScreen extends StatefulWidget {
 }
 
 class _GameScreenState extends State<GameScreen> {
-  int hintsRemaining = 3;
-  static const int maxHints = 3;
+  int hintsRemaining = 100;
+  static const int maxHints = 100;
   final GameService gameService = GameService();
   late List<List<int>> gameBoard;
   late List<List<int>> solverBoard;
@@ -44,6 +46,8 @@ class _GameScreenState extends State<GameScreen> {
   int selectedContainerIndex = -1;
   int mistakes = 0;
   Key _gridKey = UniqueKey();
+  DateTime? _gameStartTime;
+  bool _hasSavedSubmission = false;
 
   @override
   void initState() {
@@ -55,6 +59,21 @@ class _GameScreenState extends State<GameScreen> {
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  void _saveSubmission({required bool isWon}) {
+    if (_hasSavedSubmission) return;
+    _hasSavedSubmission = true;
+    final startTime = _gameStartTime ?? DateTime.now().subtract(Duration(seconds: _elapsedSeconds));
+    final submission = Submission(
+      difficulty: (widget.difficulty ?? Difficulty.MEDIUM).name,
+      mistakeCount: mistakes,
+      maxMistakeAllowed: 3,
+      startTime: startTime,
+      finishedTime: DateTime.now(),
+      isWon: isWon,
+    );
+    SubmissionRepository().insertSubmission(submission);
   }
 
   void _startTimer() {
@@ -76,6 +95,8 @@ class _GameScreenState extends State<GameScreen> {
 
   void _startNewGame() {
     _gridKey = UniqueKey();
+    _gameStartTime = DateTime.now();
+    _hasSavedSubmission = false;
     final game = gameService.generateGameBoard(widget.difficulty);
     final originalBoard = game.last;
     gameBoard = List.generate(9, (r) => List.from(originalBoard[r]));
@@ -250,6 +271,10 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _showSuccessDialog() {
+    _saveSubmission(isWon: true);
+    _isPaused = true;
+    _timer?.cancel();
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -264,6 +289,7 @@ class _GameScreenState extends State<GameScreen> {
   }
 
   void _showFailedDialog() {
+    _saveSubmission(isWon: false);
     _isPaused = true;
     _timer?.cancel();
 

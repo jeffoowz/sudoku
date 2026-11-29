@@ -2,8 +2,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/model/difficulty.dart';
 import 'package:sudoku/screen/game_screen.dart';
-import 'package:sudoku/screen/setting_screen.dart';
-import 'package:sudoku/screen/statistic_screen.dart';
 import 'package:sudoku/widget/dialog/start_new_game_dialog.dart';
 
 class MainScreen extends StatefulWidget {
