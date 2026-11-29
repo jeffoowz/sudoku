@@ -128,7 +128,7 @@ class _MainScreenState extends State<MainScreen> {
                 onPressed: () {
                   context.go(Uri(path: '/setting').toString());
                 },
-                child: const Text(context.tr("setting"), style: TextStyle(color: Colors.white, fontSize: 18)),
+                child: Text(context.tr("setting"), style: TextStyle(color: Colors.white, fontSize: 18)),
               ),
             ),
           ],
