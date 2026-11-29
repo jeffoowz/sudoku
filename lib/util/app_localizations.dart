@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 class AppLocalizations {
@@ -17,17 +17,15 @@ class AppLocalizations {
   Map<String, String> _localizedStrings = {};
 
   Future<bool> load() async {
-    String langCode = locale.languageCode.toLowerCase();
-    print(langCode);
-    if (langCode == 'zh_Hant') {
+    String langCode = 'en';
+    if (locale.languageCode.toLowerCase() == 'zh' &&
+        locale.scriptCode?.toLowerCase() == 'hant') {
       langCode = 'zh_Hant';
-    } else {
-      langCode = 'en';
     }
 
     String jsonString;
     try {
-      jsonString = await rootBundle.loadString('asset/language/zh_Hant.json');
+      jsonString = await rootBundle.loadString('asset/language/$langCode.json');
     } catch (_) {
       jsonString = await rootBundle.loadString('asset/language/en.json');
     }
