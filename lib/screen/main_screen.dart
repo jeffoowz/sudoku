@@ -37,6 +37,7 @@ class _MainScreenState extends State<MainScreen> {
                   fit: BoxFit.cover,
                 ),
               ),
+              const SizedBox(height: 16.0),
               SizedBox(
                 height: MediaQuery.sizeOf(context).height * 0.05,
                 width: MediaQuery.sizeOf(context).width * 0.5,

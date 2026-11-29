@@ -432,6 +432,7 @@ class _GameScreenState extends State<GameScreen> {
                 _isNoteMode = !_isNoteMode;
               });
             },
+            hintsRemaining: hintsRemaining,
             onHint: hintsRemaining > 0 ? _useHint : () {},
           ),
           Spacer(),

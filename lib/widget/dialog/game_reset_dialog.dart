@@ -17,7 +17,7 @@ class RestartConfirmDialog extends StatelessWidget {
           },
           child: const Text('Cancel'),
         ),
-        ElevatedButton(
+        TextButton(
           onPressed: () {
             Navigator.of(context).pop();
             onConfirm();

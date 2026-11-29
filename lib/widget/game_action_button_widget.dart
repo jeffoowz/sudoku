@@ -5,6 +5,7 @@ class GameActionButtonWidget extends StatelessWidget {
   final VoidCallback onErase;
   final VoidCallback onToggleNotes;
   final VoidCallback onHint;
+  final int hintsRemaining;
   final bool canUndo;
   final bool isNoteMode;
 
@@ -14,6 +15,7 @@ class GameActionButtonWidget extends StatelessWidget {
     required this.onErase,
     required this.onToggleNotes,
     required this.onHint,
+    required this.hintsRemaining,
     required this.canUndo,
     required this.isNoteMode,
   });
@@ -86,8 +88,12 @@ class GameActionButtonWidget extends StatelessWidget {
             style: ElevatedButton.styleFrom(enableFeedback: false, overlayColor: Colors.transparent),
             onPressed: onHint,
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                IconButton(onPressed: onHint, icon: const Icon(Icons.lightbulb, size: 32)),
+                IconButton(
+                  onPressed: onHint,
+                  icon: Badge.count(count: hintsRemaining, child: const Icon(Icons.lightbulb, size: 32)),
+                ),
                 const Text("Hints"),
               ],
             ),
