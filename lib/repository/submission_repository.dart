@@ -31,7 +31,7 @@ class SubmissionRepository {
       SELECT 
         COUNT(*) as games_started,
         SUM(CASE WHEN is_won = 1 THEN 1 ELSE 0 END) as games_won,
-        SUM(CASE WHEN is_won = 1 AND mistake_count = 0 THEN 1 ELSE 0 END) as flawless_wins,
+        SUM(CASE WHEN is_won = 1 AND mistake_count = 0 THEN 1 ELSE 0 END) as flawless_win,
         SUM(CASE WHEN is_completed = 0 THEN 1 ELSE 0 END) as uncompleted_games,
         MIN(CASE WHEN is_won = 1 THEN duration_seconds ELSE NULL END) as best_time,
         AVG(CASE WHEN is_won = 1 THEN duration_seconds ELSE NULL END) as avg_time
@@ -48,7 +48,7 @@ class SubmissionRepository {
     final row = result.first;
     final gamesStarted = (row['games_started'] as num?)?.toInt() ?? 0;
     final gamesWon = (row['games_won'] as num?)?.toInt() ?? 0;
-    final flawlessWins = (row['flawless_wins'] as num?)?.toInt() ?? 0;
+    final flawlessWins = (row['flawless_win'] as num?)?.toInt() ?? 0;
     final uncompletedGames = (row['uncompleted_games'] as num?)?.toInt() ?? 0;
     final bestTime = (row['best_time'] as num?)?.toInt();
     final avgTime = (row['avg_time'] as num?)?.toDouble() ?? 0.0;

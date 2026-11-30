@@ -24,7 +24,7 @@ class GamePauseDialog extends StatelessWidget {
           const SizedBox(height: 12),
           _buildStatRow(context.tr("mistakes"), '$mistakes / 3'),
           const SizedBox(height: 12),
-          _buildStatRow(context.tr("difficulty"), context.tr(difficulty.name.toUpperCase())),
+          _buildStatRow(context.tr("difficulty"), context.tr(difficulty.name.toLowerCase())),
         ],
       ),
       actionsAlignment: MainAxisAlignment.center,

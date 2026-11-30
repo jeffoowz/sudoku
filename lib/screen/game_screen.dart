@@ -121,7 +121,7 @@ class _GameScreenState extends State<GameScreen> {
     _hasSavedSubmission = true;
     final startTime = _gameStartTime ?? DateTime.now().subtract(Duration(seconds: _elapsedSeconds));
     final submission = Submission(
-      difficulty: (widget.difficulty ?? Difficulty.MEDIUM).name,
+      difficulty: (widget.difficulty).name,
       mistakeCount: mistakes,
       maxMistakeAllowed: 3,
       startTime: startTime,
@@ -140,7 +140,7 @@ class _GameScreenState extends State<GameScreen> {
   void _saveProgress() {
     if (!_isBoardInitialized || _hasSavedSubmission || _checkGameSuccess() || mistakes >= 3) return;
     final savedGame = SavedGame(
-      difficulty: (widget.difficulty ?? Difficulty.MEDIUM).name,
+      difficulty: (widget.difficulty).name,
       gameBoard: gameBoard,
       solverBoard: solverBoard,
       userInputMap: userInputMap,

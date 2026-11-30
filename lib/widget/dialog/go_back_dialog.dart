@@ -19,7 +19,7 @@ class GoBackDialog extends StatelessWidget {
             Navigator.of(context).pop(); // Close the dialog
             onConfirm(); // Navigate back to the main screen
           },
-          child: const Text('Leave'),
+          child: Text(context.tr("exit")),
         ),
       ],
     );

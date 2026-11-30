@@ -48,7 +48,7 @@ class StartNewGameDialog extends StatelessWidget {
       {"difficulty": "HARD", "displayText": context.tr("hard")},
       {"difficulty": "EXPERT", "displayText": context.tr("expert")},
       {"difficulty": "MASTER", "displayText": context.tr("master")},
-      {"difficulty": "EXTREMELY_HARD", "displayText": context.tr("extreme")},
+      {"difficulty": "EXTREMELY_HARD", "displayText": context.tr("extreme_hard")},
     ];
 
     return SizedBox(

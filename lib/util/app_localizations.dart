@@ -18,28 +18,40 @@ class AppLocalizations {
 
   Future<bool> load() async {
     String langCode = 'en';
-    if (locale.languageCode.toLowerCase() == 'zh' &&
-        locale.scriptCode?.toLowerCase() == 'hant') {
+    if (locale.languageCode.toLowerCase() == 'zh' && locale.scriptCode?.toLowerCase() == 'hant') {
       langCode = 'zh_Hant';
     }
 
     String jsonString;
     try {
       jsonString = await rootBundle.loadString('asset/language/$langCode.json');
-    } catch (_) {
+    } catch (e) {
+      debugPrint('Failed to load $langCode.json: $e');
       jsonString = await rootBundle.loadString('asset/language/en.json');
     }
 
-    Map<String, dynamic> jsonMap = jsonDecode(jsonString);
-    _localizedStrings = jsonMap.map((key, value) {
-      return MapEntry(key, value.toString());
-    });
+    try {
+      Map<String, dynamic> jsonMap = jsonDecode(jsonString);
+      _localizedStrings = jsonMap.map((key, value) {
+        return MapEntry(key, value.toString());
+      });
+    } catch (e) {
+      debugPrint('JSON syntax error in $langCode.json: $e');
+    }
 
     return true;
   }
 
-  String translate(String key) {
-    return _localizedStrings[key] ?? key;
+  String translate(String key, [Map<String, dynamic>? args]) {
+    String translation = _localizedStrings[key] ?? key;
+
+    if (args != null) {
+      args.forEach((placeholder, value) {
+        translation = translation.replaceAll('{$placeholder}', value.toString());
+      });
+    }
+
+    return translation;
   }
 }
 
@@ -63,7 +75,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
 }
 
 extension TranslateExtension on BuildContext {
-  String tr(String key) {
-    return AppLocalizations.of(this)?.translate(key) ?? key;
+  String tr(String key, [Map<String, dynamic>? args]) {
+    return AppLocalizations.of(this)?.translate(key, args) ?? key;
   }
 }

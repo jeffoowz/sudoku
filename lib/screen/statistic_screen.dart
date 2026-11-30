@@ -7,6 +7,8 @@ import 'package:sudoku/model/submission.dart';
 import 'package:sudoku/repository/submission_repository.dart';
 import 'package:sudoku/widget/dialog/start_new_game_dialog.dart';
 
+import '../util/app_localizations.dart';
+
 class StatisticScreen extends StatefulWidget {
   const StatisticScreen({super.key});
 
@@ -29,7 +31,7 @@ class _StatisticScreenState extends State<StatisticScreen> {
     {'key': 'HARD', 'label': 'Hard'},
     {'key': 'EXPERT', 'label': 'Expert'},
     {'key': 'MASTER', 'label': 'Master'},
-    {'key': 'EXTREMELY_HARD', 'label': 'Extreme'},
+    {'key': 'EXTREMELY_HARD', 'label': 'Extreme_Hard'},
   ];
 
   @override
@@ -56,19 +58,17 @@ class _StatisticScreenState extends State<StatisticScreen> {
   }
 
   Future<void> _confirmReset() async {
-    final String label = _difficultyOptions.firstWhere((opt) => opt['key'] == _selectedDifficulty, orElse: () => {'label': 'All'})['label']!;
-
     final bool? result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Reset Statistics'),
-        content: Text('Are you sure you want to reset statistics for "$label"? This will delete all recorded submissions for this filter.'),
+        title: Text(context.tr("reset_statistic")),
+        content: Text(context.tr("reset_statistic_content")),
         actions: [
           TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr("cancel"))),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Reset'),
+            child: Text(context.tr("reset")),
           ),
         ],
       ),
@@ -84,15 +84,15 @@ class _StatisticScreenState extends State<StatisticScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Game Statistics', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(context.tr("game_statistic"), style: TextStyle(fontWeight: FontWeight.bold)),
         leading: IconButton(
-          tooltip: 'Back to Main Screen',
+          tooltip: context.tr("leave_game_content"),
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
             context.go('/');
           },
         ),
-        actions: [IconButton(tooltip: 'Reset Statistics', icon: const Icon(Icons.delete_outline), onPressed: _confirmReset)],
+        actions: [IconButton(tooltip: context.tr("reset_statistic"), icon: const Icon(Icons.delete_outline), onPressed: _confirmReset)],
       ),
       body: Column(
         children: [
@@ -143,7 +143,7 @@ class _StatisticScreenState extends State<StatisticScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 4.0),
             child: ChoiceChip(
               label: Text(
-                option['label']!,
+                context.tr(option['label']!.toLowerCase()),
                 style: TextStyle(color: isSelected ? Colors.white : AppTheme.textPrimary, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal),
               ),
               selected: isSelected,
@@ -200,12 +200,15 @@ class _StatisticScreenState extends State<StatisticScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Win Rate',
+                  Text(
+                    context.tr("win_rate"),
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
                   ),
                   const SizedBox(height: 6),
-                  Text('${stats.gamesWon} won out of ${stats.gamesStarted} games played', style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary)),
+                  Text(
+                    context.tr("win_rate_content", {"won": stats.gamesWon, "game_started": stats.gamesStarted}),
+                    style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary),
+                  ),
                 ],
               ),
             ),
@@ -226,12 +229,12 @@ class _StatisticScreenState extends State<StatisticScreen> {
       mainAxisSpacing: 12,
       childAspectRatio: 1.5,
       children: [
-        _buildStatTile(icon: Icons.play_circle_fill_outlined, iconColor: Colors.blue, label: 'Games Started', value: '${stats.gamesStarted}'),
-        _buildStatTile(icon: Icons.emoji_events_outlined, iconColor: Colors.amber.shade700, label: 'Games Won', value: '${stats.gamesWon}'),
-        _buildStatTile(icon: Icons.pause_circle_outline, iconColor: Colors.orange, label: 'Uncompleted', value: '${stats.uncompletedGames}'),
-        _buildStatTile(icon: Icons.stars_outlined, iconColor: Colors.purple, label: 'Flawless Wins', value: '${stats.flawlessWins}'),
-        _buildStatTile(icon: Icons.timer_outlined, iconColor: Colors.green, label: 'Best Time', value: stats.formattedBestTime),
-        _buildStatTile(icon: Icons.speed_outlined, iconColor: Colors.deepOrange, label: 'Average Time', value: stats.formattedAverageTime),
+        _buildStatTile(icon: Icons.play_circle_fill_outlined, iconColor: Colors.blue, label: context.tr("games_started"), value: '${stats.gamesStarted}'),
+        _buildStatTile(icon: Icons.emoji_events_outlined, iconColor: Colors.amber.shade700, label: context.tr("games_won"), value: '${stats.gamesWon}'),
+        _buildStatTile(icon: Icons.pause_circle_outline, iconColor: Colors.orange, label: context.tr("uncompleted"), value: '${stats.uncompletedGames}'),
+        _buildStatTile(icon: Icons.stars_outlined, iconColor: Colors.purple, label: context.tr("flawless_win"), value: '${stats.flawlessWins}'),
+        _buildStatTile(icon: Icons.timer_outlined, iconColor: Colors.green, label: context.tr("best_time"), value: stats.formattedBestTime),
+        _buildStatTile(icon: Icons.speed_outlined, iconColor: Colors.deepOrange, label: context.tr("average_time"), value: stats.formattedAverageTime),
       ],
     );
   }
@@ -273,21 +276,21 @@ class _StatisticScreenState extends State<StatisticScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        const Text(
-          'Recent Submissions',
+        Text(
+          context.tr("recent_submission"),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
         ),
-        Text('Total: ${_recentSubmissions.length}', style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary)),
+        Text("${context.tr('total')}: ${_recentSubmissions.length}", style: const TextStyle(fontSize: 14, color: AppTheme.textSecondary)),
       ],
     );
   }
 
   Widget _buildHistoryList() {
     if (_recentSubmissions.isEmpty) {
-      return const Padding(
+      return Padding(
         padding: EdgeInsets.symmetric(vertical: 24.0),
         child: Center(
-          child: Text('No submission history available.', style: TextStyle(color: AppTheme.textSecondary)),
+          child: Text(context.tr("no_submission_record"), style: TextStyle(color: AppTheme.textSecondary)),
         ),
       );
     }
@@ -309,7 +312,7 @@ class _StatisticScreenState extends State<StatisticScreen> {
 
         final IconData resultIcon = sub.isWon ? Icons.check_circle : (sub.isCompleted ? Icons.cancel : Icons.pause_circle_outline);
         final Color resultColor = sub.isWon ? Colors.green : (sub.isCompleted ? Colors.red : Colors.orange);
-        final String resultText = sub.isWon ? 'Won' : (sub.isCompleted ? 'Failed' : 'Uncompleted');
+        final String resultText = sub.isWon ? context.tr("win") : (sub.isCompleted ? context.tr("failed") : context.tr("uncompleted"));
 
         return Card(
           margin: const EdgeInsets.only(bottom: 8.0),
@@ -318,14 +321,14 @@ class _StatisticScreenState extends State<StatisticScreen> {
             leading: Icon(resultIcon, color: resultColor, size: 32),
             title: Row(
               children: [
-                Text(difficultyLabel, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                Text(context.tr(difficultyLabel.toLowerCase()), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
                 if (sub.isFlawlessWin) ...[
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(color: Colors.amber.shade100, borderRadius: BorderRadius.circular(4)),
-                    child: const Text(
-                      'Flawless',
+                    child: Text(
+                      context.tr("flawless_win"),
                       style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: Colors.amber),
                     ),
                   ),
@@ -333,7 +336,7 @@ class _StatisticScreenState extends State<StatisticScreen> {
               ],
             ),
             subtitle: Text(
-              '$formattedDate  •  Mistakes: ${sub.mistakeCount}/${sub.maxMistakeAllowed}',
+              '$formattedDate  •  ${context.tr("mistakes")}: ${sub.mistakeCount}/${sub.maxMistakeAllowed}',
               style: const TextStyle(fontSize: 12, color: AppTheme.textSecondary),
             ),
             trailing: Column(
@@ -357,7 +360,9 @@ class _StatisticScreenState extends State<StatisticScreen> {
   }
 
   Widget _buildEmptyState() {
-    final String label = _difficultyOptions.firstWhere((opt) => opt['key'] == _selectedDifficulty, orElse: () => {'label': 'All'})['label']!;
+    final String label = context.tr(
+      _difficultyOptions.firstWhere((opt) => opt['key'] == _selectedDifficulty, orElse: () => {'label': 'All'})['label']!.toLowerCase(),
+    );
 
     return Center(
       child: Padding(
@@ -368,19 +373,19 @@ class _StatisticScreenState extends State<StatisticScreen> {
             Icon(Icons.bar_chart_outlined, size: 80, color: AppTheme.border),
             const SizedBox(height: 16),
             Text(
-              'No Statistics for "$label"',
+              context.tr('no_statistic', {"level": label}),
               style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppTheme.textPrimary),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Complete a Sudoku puzzle to record your statistics and track your progress!',
+            Text(
+              context.tr("no_statistic_content"),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 14, color: AppTheme.textSecondary),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Start New Game'),
+              label: Text(context.tr("start_new_game")),
               onPressed: () {
                 showModalBottomSheet(
                   context: context,
