@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:sudoku/model/submission.dart';
 import 'package:sudoku/repository/saved_game_repository.dart';
 import 'package:sudoku/repository/submission_repository.dart';
+import 'package:sudoku/util/app_localizations.dart';
 
 Widget generateMenuItem(BuildContext context, String difficulty, String displayText) {
   return Expanded(
@@ -42,12 +43,12 @@ class StartNewGameDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Map<String, String>> menuItem = [
-      {"difficulty": "EASY", "displayText": "Easy"},
-      {"difficulty": "MEDIUM", "displayText": "Medium"},
-      {"difficulty": "HARD", "displayText": "Hard"},
-      {"difficulty": "EXPERT", "displayText": "Expert"},
-      {"difficulty": "MASTER", "displayText": "Master"},
-      {"difficulty": "EXTREMELY_HARD", "displayText": "Extremely Hard"},
+      {"difficulty": "EASY", "displayText": context.tr("easy")},
+      {"difficulty": "MEDIUM", "displayText": context.tr("medium")},
+      {"difficulty": "HARD", "displayText": context.tr("hard")},
+      {"difficulty": "EXPERT", "displayText": context.tr("expert")},
+      {"difficulty": "MASTER", "displayText": context.tr("master")},
+      {"difficulty": "EXTREMELY_HARD", "displayText": context.tr("extreme")},
     ];
 
     return SizedBox(

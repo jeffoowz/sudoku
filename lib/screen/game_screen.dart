@@ -21,12 +21,14 @@ import 'package:sudoku/widget/game_action_button_widget.dart';
 import 'package:sudoku/widget/game_board_widget.dart';
 import 'package:sudoku/widget/number_pad_widget.dart';
 
+import '../util/app_localizations.dart';
+
 class GameScreen extends StatefulWidget {
-  final Difficulty? difficulty;
+  final Difficulty difficulty;
   final String? gameId;
   final bool isContinue;
 
-  const GameScreen({super.key, this.difficulty, this.gameId, this.isContinue = false});
+  const GameScreen({super.key, this.difficulty = Difficulty.MEDIUM, this.gameId, this.isContinue = false});
 
   @override
   State<GameScreen> createState() => _GameScreenState();
@@ -504,11 +506,11 @@ class _GameScreenState extends State<GameScreen> {
       appBar: AppBar(
         centerTitle: true,
         title: Text("$_filledCount / $_totalHoles"),
-        leading: IconButton(tooltip: 'Back to Main Screen', icon: const Icon(Icons.arrow_back), onPressed: _showExitConfirmDialog),
+        leading: IconButton(tooltip: context.tr("leave_game"), icon: const Icon(Icons.arrow_back), onPressed: _showExitConfirmDialog),
         actions: [
           IconButton(onPressed: _showRestartConfirmDialog, icon: const Icon(Icons.restart_alt)),
           IconButton(
-            tooltip: _isPaused ? 'Resume' : 'Pause',
+            tooltip: _isPaused ? context.tr("resume") : context.tr("pause"),
             onPressed: () {
               if (_isPaused) {
                 setState(() {

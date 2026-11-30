@@ -1,4 +1,6 @@
 {
+  "on": "On",
+  "off": "Off",
   "app_title": "Sudoku",
   "new_game": "New Game",
   "continue_game": "Continue",
@@ -33,6 +35,7 @@
   "extreme": "Extremely Hard",
   "all": "All",
   "pause": "Pause",
+  "resume": "Resume",
   "resume_game": "Resume Game",
   "time_spent": "Time Spent",
   "mistakes": "Mistakes",

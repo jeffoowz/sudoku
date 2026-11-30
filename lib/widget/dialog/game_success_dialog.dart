@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../util/app_localizations.dart';
+
 class GameSuccessDialog extends StatelessWidget {
   final VoidCallback onRestart;
 
@@ -8,22 +10,22 @@ class GameSuccessDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.check_circle_outline, color: Colors.green, size: 28),
-          SizedBox(width: 10),
-          Text("恭喜通關！"),
+          const Icon(Icons.check_circle_outline, color: Colors.green, size: 28),
+          const SizedBox(width: 10),
+          Text(context.tr("game_success")),
         ],
       ),
-      content: const Text("太厲害了！您已經成功解開了這個數獨謎題！"),
+      content: Text(context.tr("game_success_content")),
       actions: [
         TextButton(
           onPressed: () {
             Navigator.of(context).pop(); // 關閉彈窗
             onRestart(); // 執行新遊戲邏輯
           },
-          child: const Text(
-            "再玩一局",
+          child: Text(
+            context.tr("play_again"),
             style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
           ),
         ),

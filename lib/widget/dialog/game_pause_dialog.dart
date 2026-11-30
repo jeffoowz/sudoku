@@ -1,28 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:sudoku/model/difficulty.dart';
 
+import '../../util/app_localizations.dart';
+
 class GamePauseDialog extends StatelessWidget {
   final String formattedTime;
   final int mistakes;
-  final Difficulty? difficulty;
+  final Difficulty difficulty;
   final VoidCallback onResume;
 
-  const GamePauseDialog({super.key, required this.formattedTime, required this.mistakes, this.difficulty, required this.onResume});
+  const GamePauseDialog({super.key, required this.formattedTime, required this.mistakes, required this.difficulty, required this.onResume});
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Center(
-        child: Text('Pause', style: TextStyle(fontWeight: FontWeight.bold)),
+      title: Center(
+        child: Text(context.tr("pause"), style: const TextStyle(fontWeight: FontWeight.bold)),
       ),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildStatRow('Time Spent', formattedTime),
+          _buildStatRow(context.tr("time_spent"), formattedTime),
           const SizedBox(height: 12),
-          _buildStatRow('Mistakes', '$mistakes / 3'),
+          _buildStatRow(context.tr("mistakes"), '$mistakes / 3'),
           const SizedBox(height: 12),
-          _buildStatRow('Difficulty', difficulty?.name.toUpperCase() ?? 'NORMAL'),
+          _buildStatRow(context.tr("difficulty"), context.tr(difficulty.name.toUpperCase())),
         ],
       ),
       actionsAlignment: MainAxisAlignment.center,
@@ -32,7 +34,7 @@ class GamePauseDialog extends StatelessWidget {
             Navigator.of(context).pop();
             onResume();
           },
-          child: const Text('Resume Game'),
+          child: Text(context.tr("resume_game")),
         ),
       ],
     );

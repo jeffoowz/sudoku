@@ -64,7 +64,7 @@ class _StatisticScreenState extends State<StatisticScreen> {
         title: const Text('Reset Statistics'),
         content: Text('Are you sure you want to reset statistics for "$label"? This will delete all recorded submissions for this filter.'),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.tr("cancel"))),
           TextButton(
             style: TextButton.styleFrom(foregroundColor: Colors.red),
             onPressed: () => Navigator.of(context).pop(true),
@@ -75,7 +75,7 @@ class _StatisticScreenState extends State<StatisticScreen> {
     );
 
     if (result == true) {
-      await _repository.clearStatistics(difficulty: _selectedDifficulty);
+      await _repository.clearStatistics();
       await _loadData();
     }
   }

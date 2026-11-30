@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../util/app_localizations.dart';
+
 class GameActionButtonWidget extends StatelessWidget {
   final VoidCallback onUndo;
   final VoidCallback onErase;
@@ -31,7 +33,7 @@ class GameActionButtonWidget extends StatelessWidget {
             child: Column(
               children: [
                 IconButton(onPressed: canUndo ? onUndo : null, icon: const Icon(Icons.replay, size: 32)),
-                const Text("Undo"),
+                Text(context.tr("undo")),
               ],
             ),
           ),
@@ -43,7 +45,7 @@ class GameActionButtonWidget extends StatelessWidget {
             child: Column(
               children: [
                 IconButton(onPressed: onErase, icon: const Icon(Icons.backspace_outlined, size: 32)),
-                const Text("Erase"),
+                Text(context.tr("erase")),
               ],
             ),
           ),
@@ -68,7 +70,7 @@ class GameActionButtonWidget extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(color: isNoteMode ? Colors.blue : Colors.grey.shade600, borderRadius: BorderRadius.circular(8)),
                         child: Text(
-                          isNoteMode ? 'ON' : 'OFF',
+                          isNoteMode ? context.tr("on") : context.tr("off"),
                           style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
                         ),
                       ),
@@ -76,7 +78,7 @@ class GameActionButtonWidget extends StatelessWidget {
                   ],
                 ),
                 Text(
-                  "Notes",
+                  context.tr("note"),
                   style: TextStyle(color: isNoteMode ? Colors.blue : null, fontWeight: isNoteMode ? FontWeight.bold : null),
                 ),
               ],
@@ -94,7 +96,7 @@ class GameActionButtonWidget extends StatelessWidget {
                   onPressed: onHint,
                   icon: Badge.count(count: hintsRemaining, child: const Icon(Icons.lightbulb, size: 32)),
                 ),
-                const Text("Hints"),
+                Text(context.tr("hint")),
               ],
             ),
           ),

@@ -82,13 +82,9 @@ class SubmissionRepository {
 
   /// Clears statistics (deletes submissions from sqflite).
   /// If [difficulty] is specified and not 'ALL', deletes submissions for that difficulty.
-  Future<int> clearStatistics({String? difficulty}) async {
+  Future<int> clearStatistics() async {
     final db = await _dbProvider.getDBConnect();
 
-    if (difficulty != null && difficulty.isNotEmpty && difficulty.toUpperCase() != 'ALL') {
-      return await db.delete('submissions', where: 'difficulty = ?', whereArgs: [difficulty.toUpperCase()]);
-    } else {
-      return await db.delete('submissions');
-    }
+    return await db.delete('submissions');
   }
 }

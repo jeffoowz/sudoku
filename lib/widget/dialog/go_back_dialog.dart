@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../util/app_localizations.dart';
+
 class GoBackDialog extends StatelessWidget {
   final VoidCallback onConfirm;
 
@@ -8,10 +10,10 @@ class GoBackDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Leave Game?'),
-      content: const Text('Are you sure you want to go back to the main screen?'),
+      title: Text(context.tr("leave_game")),
+      content: Text(context.tr("leave_game_content")),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: Text(context.tr("cancel"))),
         TextButton(
           onPressed: () {
             Navigator.of(context).pop(); // Close the dialog
