@@ -1,4 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../util/app_localizations.dart';
 
 class RestartConfirmDialog extends StatelessWidget {
   final VoidCallback onConfirm;
@@ -8,21 +10,21 @@ class RestartConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Change Level'),
-      content: const Text('This will start a new game.'),
+      title: Text(context.tr("change_level")),
+      content: Text(context.tr("change_level_content")),
       actions: [
         TextButton(
           onPressed: () {
             Navigator.of(context).pop();
           },
-          child: const Text('Cancel'),
+          child: Text(context.tr("cancel")),
         ),
-        ElevatedButton(
+        TextButton(
           onPressed: () {
             Navigator.of(context).pop();
             onConfirm();
           },
-          child: const Text('OK'),
+          child: Text(context.tr("ok")),
         ),
       ],
     );
