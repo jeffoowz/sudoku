@@ -1,4 +1,4 @@
-name: trivy-security-scanning
+name: Trivy Security Scanning
 on:
   push:
     branches:
