@@ -1,7 +1,6 @@
 
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:sudoku/model/user_preference.dart';
 import 'package:sudoku/repository/user_preference_repository.dart';
 import 'package:sudoku/router.dart';
@@ -24,7 +23,6 @@ class MainApp extends StatelessWidget {
     return ValueListenableBuilder<UserPreference>(
       valueListenable: userPreferenceNotifier,
       builder: (context, preference, child) {
-        print("main ${preference.language}");
         Locale locale = preference.language == 'zh_Hant'
             ? const Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hant')
             : Locale(preference.language);
